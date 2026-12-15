@@ -25,7 +25,12 @@ def send(uid, text, *rows, cover="", silent=False):
     for row in rows:
         buttons = []
         for label, action in row:
-            target = dict(web_app=dict(url=url+action[3:])) if action.startswith('web') else dict(callback_data=action)
+            if action.startswith('web'):
+                target = dict(web_app=dict(url=url+action[3:]))
+            elif action=='copy_id':
+                target = dict(copy_text=dict(text=str(uid)))
+            else:
+                target = dict(callback_data=action)
             buttons.append(dict(text=label,**target))
         keyboard.append(buttons)
     markup = dict(inline_keyboard=keyboard)
@@ -96,7 +101,11 @@ def handle(update):
             pass
     text = msg.get('text','') if not cb else ''
     back = [(tr('‹ Меню','‹ Menu','‹ 菜单'),'home')]
-    web = [(tr('Открыть базу ↗','Open library ↗','打开知识库 ↗'),'web')]
+    open_note = tr('К материалу ↗','View item ↗','查看内容 ↗')
+    catalog = (tr('Каталог','Catalog','目录'),'list')
+    favorites = (tr('Избранное','Saved','收藏'),'stars')
+    files = (tr('Файлы','Files','文件'),'files')
+    search = (tr('Поиск','Search','搜索'),'search')
     name = user['first_name']+' @'+user.get('username','—')
     invited = text.startswith('/start join_')
     with database() as db:
@@ -168,7 +177,7 @@ def handle(update):
                             [(tr('Повторить','Retry','重试'),action)],back)
             drafts.pop(action)
             return send(uid,tr('Сохранено · Только я','Saved · Only me','已保存 · 仅自己'),
-                        [(web[0][0],f'web?note={saved}')],back)
+                        [(open_note,f'web?note={saved}')],back)
         doc = msg.get('document') or msg.get('photo',[{}])[-1]
         for kind,default in [('video','video.mp4'),('audio','audio.mp3'),('voice','voice.ogg'),('animation','animation.mp4')]:
             if msg.get(kind):
@@ -212,14 +221,14 @@ def handle(update):
             title = note['title']+'\n'+note['category']
             if note['tags']:
                 title += '\n'+'  '.join('#'+tag for tag in note['tags'])
-            buttons = [[(web[0][0],f'web?note={raw_id}')]]
+            buttons = [[(open_note,f'web?note={raw_id}')]]
             if note['filename']:
                 title += '\n📎 '+note['filename']
                 buttons.append([(tr('Просмотр ↗','Preview ↗','预览 ↗'),f'web?note={raw_id}&preview=1'),
                                 (tr('Получить файл','Get file','获取文件'),f"file:{raw_id}:{note['revision'][:24]}")])
             return send(uid,title,*buttons,[(mark[0],mark[1]+raw_id)],back)
         return send(uid,tr('Материал недоступен','Item unavailable','内容不可用'),back)
-    if action.split(':')[0] in ('list','stars','pins','results') or text.startswith('/find '):
+    if action.split(':')[0] in ('list','stars','pins','results','files') or text.startswith('/find '):
         mode, _, number = action.partition(':')
         page = int(number or 0)
         terms = []
@@ -229,20 +238,40 @@ def handle(update):
         if mode=='results':
             expiry,query=searches.get(uid,(0,None))
             if expiry<time.time() or not query:
-                return send(uid,tr('Повторите поиск','Search again','请重新搜索'),back)
+                return send(uid,tr('Повторите поиск','Search again','请重新搜索'),[search],back)
             terms=query.casefold().split()
         matches=[]
         for note in notes:
+            if mode=='files' and not note['filename']:
+                continue
             if (mode=='stars' and not note['star']) or (mode=='pins' and not note['pinned']):
                 continue
             fields=[note['title'],note['category'],note['body'],note['filename'],*note['tags']]
             combined=' '.join(fields).casefold()
             if all(word in combined for word in terms):
                 matches.append(note)
-        pages=max(1,(len(matches)+7)//8)
+        if not matches:
+            if mode=='results':
+                return send(uid,tr('Ничего не найдено. Попробуйте другое слово.',
+                                   'No matches. Try a different word.','没有匹配内容，请尝试其他关键词。'),[search],back)
+            if mode=='stars':
+                return send(uid,tr('В избранном пока пусто. Откройте материал и нажмите «В избранное».',
+                                   'Open an item and tap Save to add it here.','打开内容并点击收藏即可添加到这里。'),[catalog],back)
+            if mode=='pins':
+                return send(uid,tr('Закреплений пока нет.','No pinned items yet.','暂无置顶内容。'),[catalog],back)
+            empty = tr('Пока нет файлов.','No files yet.','暂无文件。') if mode=='files' else tr(
+                'Каталог пока пуст.','The catalog is empty.','目录为空。')
+            if uid==OWNER:
+                return send(uid,empty,[(tr('＋ Добавить','＋ Add','＋ 添加'),'add')],back)
+            if mode=='files':
+                return send(uid,empty,[catalog],back)
+            return send(uid,empty,back)
+        pages=(len(matches)+7)//8
         page=min(max(0,page),pages-1)
-        rows=[[(('★ ' if n['star'] else '')+n['title'][:45],f"note:{n['id']}")]
-              for n in matches[page*8:page*8+8]]
+        rows=[]
+        for n in matches[page*8:page*8+8]:
+            label = n['filename'] if mode=='files' else n['title']
+            rows.append([(('★ ' if n['star'] else '')+label[:45],f"note:{n['id']}")])
         arrows=[]
         if page>0:
             arrows.append(('‹',f'{mode}:{page-1}'))
@@ -253,9 +282,21 @@ def handle(update):
         counter = f' · {len(matches)}'
         if pages>1:
             counter += f'   /   {page+1} из {pages}' if lang==0 else f'   ·   {page+1}/{pages}'
-        return send(uid,tr('Материалов','Items','条目')+counter,*rows,web,back)
+        headings={'list':catalog[0],'stars':favorites[0],'files':files[0],
+                  'pins':tr('Закреплённое','Pinned','置顶'),'results':tr('Найдено','Found','搜索结果')}
+        return send(uid,headings[mode]+counter,*rows,back)
     if action=='profile':
-        return send(uid,f'?  ·  {access}\nID {uid}',web,back)
+        roles={'owner':tr('Владелец','Owner','所有者'),'editor':tr('Редактор','Editor','编辑'),
+               'reader':tr('Читатель','Reader','读者')}
+        stats = [
+            f"{user['first_name']} · {roles[state['role']]}",
+            f"ID {uid}\n",
+            f"{tr('Материалов','Items','内容')} · {len(notes)}",
+            f"{favorites[0]} · {sum(n['star'] for n in notes)}",
+            f"{files[0]} · {sum(bool(n['filename']) for n in notes)}",
+        ]
+        copy = (tr('Скопировать ID','Copy ID','复制 ID'),'copy_id')
+        return send(uid,'\n'.join(stats),[favorites,files],[copy],back)
     send_menu(uid,user,lang,access,notes)
 
 
