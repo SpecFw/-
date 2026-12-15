@@ -22,7 +22,7 @@ def telegram(method, **payload):
     return result['result']
 
 
-def send(uid, text, *rows, cover="", silent=False, replace=None):
+def send(uid, text, *rows, cover=None, silent=False, replace=None):
     keyboard = []
     for row in rows:
         buttons = []
@@ -36,13 +36,25 @@ def send(uid, text, *rows, cover="", silent=False, replace=None):
             buttons.append(dict(text=label,**target))
         keyboard.append(buttons)
     markup = dict(inline_keyboard=keyboard)
-    if replace and replace.get('message_id') and replace.get('text')=='\u2063' and not text and not cover:
-        if replace.get('reply_markup')==markup:
-            return
-        try:
-            return telegram('editMessageReplyMarkup',chat_id=uid,message_id=replace['message_id'],reply_markup=markup)
-        except RuntimeError:
-            pass  # The old message may no longer be editable.
+    if replace and replace.get('message_id'):
+        photo = bool(replace.get('photo')) and cover != ''
+        blank = replace.get('text')=='\u2063' and not text and not cover
+        if photo or blank:
+            edit = dict(chat_id=uid,message_id=replace['message_id'],reply_markup=markup)
+            try:
+                if photo and replace.get('caption','')!=text:
+                    return telegram('editMessageCaption',caption=text,**edit)
+                if replace.get('reply_markup')==markup:
+                    return
+                return telegram('editMessageReplyMarkup',**edit)
+            except RuntimeError:
+                pass  # The old message may no longer be editable.
+    # Fresh screens (e.g. a typed search) have no callback message to reuse.
+    if cover is None and not text:
+        access, menu = menu_for(uid)
+        if menu and access in ('owner','editor','reader'):
+            cover = menu.cover
+            silent = menu.silent
     if cover:
         fields = dict(chat_id=uid,reply_markup=json.dumps(markup),
                       protect_content='true',disable_notification=str(silent).lower())
@@ -150,7 +162,7 @@ def handle(update):
     if uid==OWNER:
         if action=='admin':
             # Old inline keyboards can still send the former callback.
-            return send(uid,'',[(tr('Админ-панель','Admin','管理'),'web?admin=1')])
+            return screen([(tr('Админ-панель','Admin','管理'),'web?admin=1')])
         if action.startswith('user:'):
             target = int(action.split(':')[1])
             return send(uid,f'ID {target}',[(tr('Читатель','Reader','读者'),f'approve:{target}'),
@@ -186,8 +198,7 @@ def handle(update):
                                    'Could not save. Try again.','保存失败，请重试。'),
                             [(tr('Повторить','Retry','重试'),action)],back)
             drafts.pop(action)
-            return send(uid,'',
-                        [(open_note,f'web?note={saved}')],back)
+            return screen([(open_note,f'web?note={saved}')],back)
         doc = msg.get('document') or msg.get('photo',[{}])[-1]
         for kind,default in [('video','video.mp4'),('audio','audio.mp3'),('voice','voice.ogg'),('animation','animation.mp4')]:
             if msg.get(kind):

@@ -27,17 +27,22 @@ def check():
         run('add',title=f'Item {i}',category=f'Group {i}',tags=['Common'],private=False,
             filename=f'{i}.TXT',upload='YWJj' if i else 'YWJjZGVm')
 
-    def click(action='',uid=22,lang='ru'):
+    def click(action='',uid=22,lang='ru',photo=False):
         user=dict(id=uid,first_name='Test',language_code=lang)
         msg={'chat':dict(id=uid,type='private'),'from':user,'text':'/start'}
         event={'message':msg}
         if action:
             msg.update(message_id=7,text='\u2063')
+            if photo:
+                msg.pop('text')
+                msg['photo']=[{'file_id':'existing-cover'}]
             event={'callback_query':{'message':msg,'from':user,'data':action,'id':'1'}}
         with patch.object(bot,'telegram') as api:
             bot.handle(event)
             call=api.call_args
             assert call.args[0]==('editMessageReplyMarkup' if action else 'sendMessage')
+            if photo:
+                assert call.kwargs['message_id']==7 and api.call_count==2
             assert call.kwargs.get('text','\u2063')=='\u2063'
             rows=call.kwargs['reply_markup']['inline_keyboard']
             assert '↗' not in str(rows)
@@ -71,6 +76,22 @@ def check():
         click('browse',lang=lang)
     click('clear_recent')
     assert 'Item 0' not in click('recent')
+    current=run('menu_get',value='reader')
+    current['menu'].cover='/9j/bW9ja//Z'
+    run('menu_save',value='reader',menu=current['menu'],revision=current['revision'])
+    with patch.object(bot.client,'post') as post:
+        listing=click('list',photo=True)
+        card=click(listing['Item 9'],photo=True)
+        saved=click(card['В избранное'],photo=True)
+        assert 'Item 9' in str(click(saved['Назад'],photo=True))
+        assert 'Моя база' in click('home',photo=True)
+        post.assert_not_called()
+        post.return_value.json.return_value={'ok':True}
+        bot.handle({'message':{'chat':dict(id=22,type='private'),'from':dict(id=22,first_name='Test'),
+                               'text':'/find Item'}})
+        post.assert_called_once()
+        assert post.call_args.args[0].endswith('/sendPhoto')
+        assert 'caption' not in post.call_args.kwargs['data']
     print('Navigation OK')
 
 
