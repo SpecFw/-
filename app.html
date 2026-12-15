@@ -43,7 +43,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
-<script>const icons={"House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","FolderOpen":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","Bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","ShieldCheck":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Pin":"<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>","ArrowUpRight":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","Server":"<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\"/><line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\"/><line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\"/>","Shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>","Terminal":"<path d=\"M12 19h8\"/><path d=\"m4 17 6-6-6-6\"/>","BookOpen":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","FileText":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","FileCode":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>","Tv":"<path d=\"m17 2-5 5-5-5\"/><rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","CircleUserRound":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\"/><circle cx=\"12\" cy=\"11\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","Languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>"}</script>
+<script>const icons={"House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","FolderOpen":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","Bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","ShieldCheck":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Pin":"<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>","ArrowUpRight":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","Server":"<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\"/><line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\"/><line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\"/>","Shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>","Terminal":"<path d=\"M12 19h8\"/><path d=\"m4 17 6-6-6-6\"/>","BookOpen":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","FileText":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","FileCode":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>","Tv":"<path d=\"m17 2-5 5-5-5\"/><rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","CircleUserRound":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\"/><circle cx=\"12\" cy=\"11\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","Languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","Image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","Link":"<path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\"/><path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\"/><path d=\"m9 15 6-6\"/>","Inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\"/>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","QrCode":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","History":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","Paperclip":"<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/>","SlidersHorizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>"}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101011;color:#fafafa;font:15px Arial,sans-serif;color-scheme:dark}
 button,input,textarea,select{font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
@@ -128,8 +128,99 @@ button:disabled{opacity:.5}
 #status{margin:8px 0 0;font-size:13px}
 #clearCover[hidden]{display:none}
 @media(max-width:980px){.desk{grid-template-columns:minmax(0,1fr)}.sample{position:static}}
+:root{--surface:#202023;--edge:#333337;--text:#fff;--faint:#a5a5ae;--accent:#f6f6f8;--inverse:#141415}
+button,input,textarea,select{font-family:inherit}
+button{transition:background .15s,transform .15s}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:2px solid #999;outline-offset:2px}
+.grow{overflow-wrap:anywhere}
+.tile .flex{justify-content:space-between;margin-bottom:20px;align-items:flex-start}
+.tile .flex svg{margin:0}
+.tile .flex small{background:var(--surface);border:1px solid var(--edge);padding:3px 9px;border-radius:20px}
+.hero{overflow-wrap:anywhere;min-height:188px;isolation:isolate;color:#fff}
+.hero small:not(.flex){display:block;max-width:75%}
+.hero b{max-width:70%;margin:16px 0 7px}
+.hero .open{background:#f8f8f9;color:#111;display:inline-flex;padding:10px 15px;border-radius:10px;font-size:13px;margin-top:18px}
+.entry>svg{width:15px;color:var(--faint)}
+.entry button.grow{border-radius:8px}
+.filters,.chips,.bar,.byline,.inline,.picker,.settingsLine{display:flex;align-items:center;gap:10px}
+.filters select{color:inherit;flex:1;font-size:14px;padding:10px}
+.chips{overflow-x:auto;scrollbar-width:none;gap:6px;margin-top:16px}
+.chips button,.bar button{font-size:14px;padding:10px 13px;background:var(--surface);border:1px solid var(--edge);gap:7px;flex:none}
+.chips button{border-radius:30px}
+.tags{margin-top:8px}
+.tags button{font-size:13px;color:var(--faint);background:none;border-color:transparent;padding:7px}
+.chips .chosen{background:var(--accent);color:var(--inverse)}
+.settingsLine{padding:16px;justify-content:space-between}
+input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:var(--accent);margin:0}
+dialog{width:min(590px,96vw);max-height:91dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}
+dialog h2 button{padding:7px;background:var(--surface)}
+body:has(dialog[open]){overflow:hidden}
+#compose input,#compose textarea,#compose select{border-radius:11px;background:var(--surface)}
+#compose .picker{position:relative;cursor:pointer;overflow-wrap:anywhere;border:1px dashed #707075;padding:16px;border-radius:12px}
+.picker small{margin-left:auto;white-space:nowrap}
+.picker input{position:absolute;inset:0;cursor:pointer;opacity:0}
+.inline{padding:9px 0;overflow-wrap:anywhere}
+#compose button{justify-content:center;min-height:46px}
+#compose textarea{line-height:1.55;resize:vertical}
+#compose select{color:inherit}
+#recipients{max-height:230px;overflow:auto}
+.bar{flex-wrap:wrap;gap:7px;margin:12px 0}
+.bar svg,.byline svg{width:16px;height:16px}
+.bar button{font-size:13px;padding:10px 12px}
+.actions{margin:20px 0 0;border-top:1px solid var(--edge);padding-top:16px}
+.danger{color:#fa9595}
+.byline{font-size:13px;color:var(--faint);overflow-wrap:anywhere}
+.bodyText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:20px 0}
+.bodyText a{color:inherit;text-underline-offset:4px}
+pre{background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:16px;border-radius:12px;max-height:44vh;overflow:auto}
+.bodyText pre{display:flex;align-items:flex-start;justify-content:space-between}
+pre button{padding:5px;flex:none}
+.attachment{padding:15px;margin-top:18px;border:1px solid var(--edge);border-radius:15px}
+.attachment button{overflow-wrap:anywhere}
+.attachment .bar{margin-bottom:0}
+.attachment .bar:empty{display:none}
+#previewBox img{display:block;width:100%;max-height:55vh;object-fit:contain;margin:12px auto}
+#previewBox:not(:empty){margin-top:18px}
+details{border-bottom:1px solid var(--edge);padding:18px 0;overflow-wrap:anywhere}
+summary{cursor:pointer}
+#toast{position:fixed;z-index:5;left:50%;bottom:105px;transform:translateX(-50%);padding:12px 20px;background:var(--accent);color:var(--inverse);box-shadow:0 4px 26px #0004;border-radius:20px}
+.compact .entry{padding-block:7px}
+.compact .entry .square{width:34px;height:34px}
+.compact .entry b{margin-bottom:3px;font-size:14px}
+.light{--surface:#f0f0f3;--edge:#dcdce1;--text:#202023;--faint:#64646d;--accent:#18181b;--inverse:white;color-scheme:light;background:#fafafa;color:var(--text)}
+.light :is(aside,input,textarea,select,.search,.tile,.list,dialog,.sample){background:#fff;border-color:var(--edge);color:var(--text)}
+.light .search input{color:var(--text)}
+.light :is(.primary,.logo){color:#fff;background:#151515}
+.light :is(.active,.square,.bubble,.keypad span){background:var(--surface);color:var(--text)}
+.light :is(.muted,small,nav button,aside>button){color:var(--faint)}
+.light .hero small{color:#ccc}
+.light .saved svg{color:#222;fill:#222}
+.light .row+.row{border-color:var(--edge)}
+.light button:not(.hero,.primary,.chosen):hover{background-color:#eee;filter:none}
+.light .danger{color:#a12727}
+@media(max-width:850px){
+ dialog{margin:auto auto 0;width:100%;max-width:100%;padding:20px 16px calc(22px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+ .hero{min-height:178px}.hero b{max-width:90%}
+ .tile .flex{margin-bottom:14px}
+ nav{padding-inline:6px}
+ nav button{gap:4px;min-width:50px;color:#8e8e95}
+ nav .active,.light nav .active{color:var(--text);background:none}
+ main{padding-top:calc(18px + env(safe-area-inset-top))}
+ input,textarea,select{font-size:16px}
+ .chips button{font-size:13px;padding:9px 12px}
+ .entry{gap:6px}
+ .entry .grow{gap:10px}
+}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;gap:8px}
+.summary>div{border:1px solid var(--edge);background:var(--surface);padding:16px;border-radius:16px}
+.summary b{display:block;font-size:clamp(16px,2vw,24px);margin-bottom:6px;overflow-wrap:anywhere}
+.accessView{font-size:13px;margin-top:8px;gap:6px}
+.accessView svg{width:16px;height:16px}
+@media(max-width:480px){.summary>div{padding:10px}.summary small{font-size:12px}}
 </style>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><aside id="side"></aside><main><article id="app"></article></main><dialog id="modal"></dialog>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><aside id="side"></aside><main><article id="app"></article></main><div id="toast" role="status" hidden></div><dialog id="modal"></dialog>
 <script>
 const t=s=>s.split('|')[lang]??s
 const icon=name=>'<svg viewBox="0 0 24 24">'+icons[name]+'</svg>'
@@ -148,19 +239,36 @@ function draw(){
  }
 }
 function popup(title,body){
- modal.innerHTML='<h2><span class="grow">'+escapeText(title)+'</span><button onclick="modal.close()">'+icon('X')+'</button></h2>'+body
+ releasePreview()
+ delete modal.dataset.dirty
+ modal.scrollTop=0
+ modal.innerHTML='<h2><span class="grow">'+escapeText(title)+'</span><button onclick="closeDialog()">'+icon('X')+'</button></h2>'+body
  modal.showModal()
+ syncBack()
 }
 function go(next,cat=-1,section){
  page=next;category=cat
+ folder=cats[cat]||''
+ filter=0
+ tag=''
  side.innerHTML='<div class="brand flex"><span class="logo">?</span>'+t('База знаний|Knowledge base|知识库')+'</div><nav>'+pages.map((label,i)=>i===3&&!owner?"":`<button class="${i===page?'active':''}" onclick="go(${i})">${icon(['House','FolderOpen','Bookmark','ShieldCheck','Settings'][i])}${t(label)}</button>`).join('')+'</nav><button onclick="go(4)">'+icon('CircleUserRound')+t(labels[state.role])+'</button>'
- app.innerHTML=`<header><span class="logo mobile">?</span><h1>${escapeText(cats[category]??t(pages[page]))}</h1>${page<3&&write?'<button class="primary" onclick="createNote()" aria-label="+">'+icon('Plus')+'<span>'+t('Добавить|Add|添加')+'</span></button>':''}</header>`+
+ app.innerHTML=`<header><span class="logo mobile">?</span><h1>${t(pages[page])}</h1>${page<3&&write?'<button class="primary" onclick="createNote()" aria-label="+">'+icon('Plus')+'<span>'+t('Добавить|Add|添加')+'</span></button>':''}</header>`+
  (page<3?`<label class="search flex">${icon('Search')}<input type="search" placeholder="${t('Поиск по базе знаний|Search knowledge base|搜索知识库')}" oninput="displayItems(this.value)"></label>`:'')+'<section id="content"></section>'
  if(page<3)displayItems('')
  if(page===3)loadAdmin(section)
  if(page===4)content.innerHTML='<h2>'+t('Язык|Language|语言')+'</h2><div class="list">'+['Русский','English','简体中文'].map((name,i)=>`<button style="width:100%" class="row" onclick="lang=${i};localStorage.lang=lang;go(4)">${name}${lang===i?icon('Check'):''}</button>`).join('')+'</div>'
+ if(page===4){
+  content.innerHTML+='<h2>'+t('Оформление|Appearance|外观')+'</h2>'+rows(
+   ['Светлая тема|Light theme|浅色主题','Компактный список|Compact list|紧凑列表'].map((name,i)=>{
+    const key=i?'compact':'light'
+    return `<label class="settingsLine">${t(name)}<input type="checkbox" ${localStorage[key]==='yes'?'checked':''} onchange="document.body.classList.toggle('${key}',this.checked);localStorage['${key}']=this.checked?'yes':'no'"></label>`
+   }).join(''))
+ }
+ syncBack()
  window.scrollTo(0,0)
 }
+let folder=''
+for(const key of ['compact','light'])document.body.classList.toggle(key,localStorage[key]==='yes')
 const tg=window.Telegram?.WebApp
 const labels={owner:'Владелец|Owner|所有者',reader:'Читатель|Reader|读者',editor:'Редактор|Editor|编辑',blocked:'Заблокирован|Blocked|已封禁',pending:'Заявка|Pending|待审核'}
 let lang=Number(localStorage.lang??({ru:0,zh:2}[tg?.initDataUnsafe?.user?.language_code?.slice(0,2)]??1))
@@ -177,42 +285,176 @@ async function api(op='list',fields={}){
    app.textContent=t('Проверьте доступ и откройте базу заново через бота.|Check access and reopen from the bot.|请检查权限并从机器人重新打开。')
   }
   if(response.status===409){
-   alert(t('Меню изменилось. Откройте редактор заново.|Menu changed. Reopen the editor.|菜单已更改，请重新打开编辑器。'))
+   alert(t('Данные изменились. Обновите страницу.|Data changed. Refresh the page.|数据已更改，请刷新页面。'))
    throw Error('conflict')
   }
   throw Error(response.status)
  }
- if(op.startsWith('menu_'))return response.json()
- if(op==='file'||op==='export')return response.blob()
+ if(['ticket','inspect','history'].includes(op)||op.startsWith('menu_'))return response.json()
+ if(op==='file'||op==='qr'||op==='export')return response.blob()
  state=await response.json()
  owner=state.role==='owner'
  write=owner||state.role==='editor'
  cats=[...new Set(state.notes.map(n=>n.category))]
 }
 window.onunhandledrejection=e=>e.reason?.message!=='conflict'&&alert(t('Ошибка операции. Проверьте доступ, размер файла и соединение.|Operation failed. Check access, file size and connection.|操作失败。请检查权限、文件大小和网络。'))
+const shareText='Выбранные люди|Selected people|指定成员'
+const allText='Все участники|All members|所有成员'
+const historyText='История версий|Version history|版本历史'
+const copyText='Скопировать|Copy|复制'
+const fileText='Вложения|Attachments|附件'
+const filters=['Все|All|全部',fileText,'Ссылки|Links|链接','Личные|Private|私人',shareText]
+let filter=0,tag='',sort='new',previewUrl,toastTimer
+function notice(message){
+ const box=document.querySelector('#toast')
+ box.textContent=message
+ box.hidden=false
+ clearTimeout(toastTimer)
+ toastTimer=setTimeout(()=>box.hidden=true,2600)
+}
+function releasePreview(){
+ if(previewUrl)URL.revokeObjectURL(previewUrl)
+ previewUrl=null
+}
+function syncBack(){
+ if(!tg?.BackButton)return
+ if(modal.open||page||document.querySelector('.search input')?.value)tg.BackButton.show()
+ else tg.BackButton.hide()
+}
+function back(){
+ if(modal.open)return modal.requestClose?modal.requestClose():closeDialog()
+ if(category>=0)return go(1)
+ go(0)
+}
+function closeDialog(){
+ if(modal.dataset.dirty&&!confirm(t('Закрыть без сохранения?|Discard changes?|放弃更改？')))return
+ modal.close()
+}
+modal.addEventListener('cancel',e=>{e.preventDefault();closeDialog()})
+modal.addEventListener('close',()=>{
+ releasePreview()
+ delete modal.dataset.dirty
+ modal.replaceChildren()
+ syncBack()
+})
+tg?.BackButton?.onClick(back)
+function setFilter(kind){
+ filter=kind
+ refreshList()
+}
+function refreshList(){
+ const input=document.querySelector('.search input')
+ if(input)displayItems(input.value)
+}
+function tagSearch(index){
+ const selected=availableTags()[index]
+ tag=tag===selected?'':selected
+ refreshList()
+}
+function availableTags(){
+ return [...new Set(state.notes.filter(n=>(!folder||n.category===folder)&&(page!==2||n.star)).flatMap(n=>n.tags))].sort()
+}
+function noteIcon(n){
+ if(n.filename){
+  if(/\.(png|jpe?g|webp|gif)$/i.test(n.filename))return 'Image'
+  if(/\.(conf|ovpn|json|yaml|ini|wg)$/i.test(n.filename))return 'Shield'
+  return 'FileCode'
+ }
+ if(/https?:\/\//i.test(n.body))return 'Link'
+ return 'FileText'
+}
+function scopeOf(n){
+ if(!n.private)return t(allText)
+ if(!owner)return t('Для вас|Shared with you|与我共享')
+ return n.grants.length?t(shareText)+' · '+n.grants.length:t(personal)
+}
+function folderIcon(name){
+ const rules=[[/vpn|vless|wireguard|proxy|прокси|安全/i,'Shield'],[/docker|linux|server|vps|сервер|服务器/i,'Server'],[/команд|code|script|命令/i,'Terminal'],[/lampa|media|медиа|媒体/i,'Tv'],[/инструк|guide|指南/i,'BookOpen'],[/входящ|inbox|收件箱/i,'Inbox']]
+ return rules.find(([regex])=>regex.test(name))?.[1]||'FolderOpen'
+}
+function itemRow(n){
+ const meta=[safe(n.category)]
+ if(n.private)meta.push(scopeOf(n))
+ if(n.filename)meta.push(sizeLabel(n.size))
+ return `<div class="row entry">
+ <button class="grow" onclick="read(${n.id})"><span class="square">${icon(noteIcon(n))}</span>
+ <span class="grow"><b>${safe(n.title)}</b><small>${meta.join(' · ')}</small></span></button>
+ ${n.pinned?icon('Pin'):''}
+ <button aria-label="${t(pages[2])}" class="mark ${n.star?'saved':''}" onclick="toggle(${n.id})">${icon('Bookmark')}</button></div>`
+}
+function renderFilters(){
+ const tags=availableTags()
+ const options=['Новые|Newest|最新','Недавно изменённые|Last updated|最近修改','А — Я|A — Z|名称排序']
+ return `<div class="filters">
+ <select aria-label="${t('Категории|Categories|分类')}" onchange="folder=cats[this.value]||'';tag='';refreshList()">
+ <option value="-1">${t('Все категории|All categories|所有分类')}</option>
+ ${cats.map((c,i)=>`<option value="${i}" ${folder===c?'selected':''}>${safe(c)}</option>`).join('')}</select>
+ <select aria-label="${t('Сортировка|Sort|排序')}" onchange="sort=this.value;refreshList()">
+ ${['new','updated','title'].map((k,i)=>`<option value="${k}" ${sort===k?'selected':''}>${t(options[i])}</option>`).join('')}</select>
+ </div>
+ <div class="chips">${filters.slice(0,owner?5:3).map((f,i)=>`<button class="${i===filter?'chosen':''}" onclick="setFilter(${i})">${t(f)}</button>`).join('')}</div>
+ ${tags.length?`<div class="chips tags">${tags.map((v,i)=>`<button class="${tag===v?'chosen':''}" onclick="tagSearch(${i})">#${safe(v)}</button>`).join('')}</div>`:''}`
+}
 function displayItems(query){
  const home=page===0&&!query
- const matches=state.notes.filter(n=>(page!==2||n.star)&&(category<0||n.category===cats[category])&&
- [n.title,n.category,n.body].join(' ').toLowerCase().includes(query.toLowerCase()))
- const pins=matches.filter(n=>n.pinned).sort((a,b)=>b.pinned-a.pinned)
- const first=pins[0]||matches[0]
- const title=first?safe(first.title):t('База знаний|Knowledge base|知识库')
- const action=first?'read('+first.id+')':write?'createNote()':'go(1)'
- const caption=first?t('Открыть|Open|打开'):write?t('Добавить материал|Add an item|添加内容'):t(pages[1])
- content.innerHTML=(home?`<button class="hero" style="overflow-wrap:anywhere" onclick="${action}"><canvas id="wave" width="1800" height="440"></canvas><small> ?　·　${first?.pinned?t(actions.pin):first?t('Последнее|Latest|最新'):t(labels[state.role])}</small><b>${title}</b><span class="flex open">${caption} ${icon('ArrowUpRight')}</span></button>`:'')+
- (home&&pins.length>1?rows(pins.slice(1).map(n=>`<button style="width:100%" class="row" onclick="read(${n.id})">${icon('Pin')}<span class="grow">${safe(n.title)}</span></button>`).join('')):'')+
- (home&&cats.length?`<h2>${t('Категории|Categories|分类')}</h2><div class="grid">${cats.map((c,i)=>`<button class="tile" onclick="go(1,${i})">${icon('FolderOpen')}<b>${safe(c)}</b><small>${state.notes.filter(n=>n.category===c).length}</small></button>`).join('')}</div>`:'')+
- (home?`<h2>${t('Недавние|Recent|最近添加')}<button class="muted" onclick="go(1)">${t('Все|All|全部')}${icon('ChevronRight')}</button></h2>`:'')+
- '<div class="list">'+(matches.slice(0,home?4:undefined).map(n=>`<div class="row"><button class="grow" onclick="read(${n.id})"><span class="square">${icon(n.filename?'FileCode':'FileText')}</span><span class="grow" style="overflow-wrap:anywhere"><b>${safe(n.title)}</b><small>${safe(n.category)} ${n.private?' · '+t(personal):''}</small></span></button><button class="mark ${n.star?'saved':''}" onclick="toggle(${n.id})">${icon('Bookmark')}</button></div>`).join('')||'<p class="row">'+t('Пока пусто|Nothing here|暂无内容')+'</p>')+'</div>'
+ if(home){filter=0;folder='';tag=''}
+ const terms=query.trim().toLowerCase().split(/\s+/).map(term=>term.replace(/^#/,''))
+ const matches=state.notes.filter(n=>{
+  if(page===2&&!n.star||folder&&n.category!==folder||tag&&!n.tags.includes(tag))return false
+  if(filter===1&&!n.filename||filter===2&&!/https?:\/\//i.test(n.body))return false
+  if(filter===3&&(!n.private||n.grants.length)||filter===4&&!n.grants.length)return false
+  const fields=[n.title,n.category,n.body,n.filename,...n.tags].join(' ').toLowerCase()
+  return terms.every(q=>fields.includes(q))
+ })
+ if(!home&&sort==='title')matches.sort((a,b)=>a.title.localeCompare(b.title))
+ if(!home&&sort==='updated')matches.sort((a,b)=>b.updated-a.updated)
+ let html=''
+ if(home){
+  const pins=matches.filter(n=>n.pinned).sort((a,b)=>b.pinned-a.pinned)
+  const first=pins[0]||matches[0]
+  const title=first?safe(first.title):t('База знаний|Knowledge base|知识库')
+  const action=first?'read('+first.id+')':write?'createNote()':'go(1)'
+  const caption=first?t('Открыть|Open|打开'):write?t('Добавить материал|Add an item|添加内容'):t(pages[1])
+  const kicker=first?.pinned?t(actions.pin):first?t('Последнее|Latest|最新'):t(labels[state.role])
+  html=`<button class="hero" onclick="${action}"><canvas id="wave" width="1800" height="440"></canvas>
+   <small class="flex">${icon(first?.pinned?'Pin':'BookOpen')}${kicker}</small><b>${title}</b>
+   ${first?`<small>${safe(first.category)} · ${scopeOf(first)}</small>`:''}
+   <span class="flex open">${caption} ${icon('ArrowUpRight')}</span></button>`
+  if(pins.length>1)html+=rows(pins.slice(1).map(itemRow).join(''))
+  if(cats.length){
+   html+=`<h2>${t('Категории|Categories|分类')}<small>${cats.length}</small></h2>
+   <div class="grid">${cats.slice(0,8).map((c,i)=>`<button class="tile" onclick="go(1,${i})">
+   <span class="flex">${icon(folderIcon(c))}<small>${state.notes.filter(n=>n.category===c).length}</small></span><b>${safe(c)}</b>
+   </button>`).join('')}</div>`
+  }
+  html+=`<h2>${t('Недавние|Recent|最近添加')}<button class="muted" onclick="go(1)">${t('Все|All|全部')} · ${matches.length} ${icon('ChevronRight')}</button></h2>`
+ }else{
+  html=renderFilters()+`<h2>${t('Материалы|Items|内容')}<small>${matches.length}</small></h2>`
+ }
+ const empty=state.notes.length?t('Ничего не найдено|No matching items|没有匹配内容'):t('Здесь появятся ваши материалы|Your items will appear here|这里将显示您的内容')
+ content.innerHTML=html+rows(matches.length?matches.slice(0,home?5:undefined).map(itemRow).join(''):'<p class="row muted">'+empty+'</p>')
  if(home)draw()
+ syncBack()
 }
 const get=id=>state.notes.find(n=>n.id===id)
 async function toggle(id){
- await api(get(id).star?'unstar':'star',{id})
- displayItems(document.querySelector('input').value)
+ const star=!get(id).star
+ await api(star?'star':'unstar',{id})
+ refreshList()
+ notice(t(star?'В избранном|Saved|已收藏':'Удалено из избранного|Removed from saved|已取消收藏'))
 }
+function sizeLabel(size){
+ return size<1024?size+' B':size<1048576?Math.ceil(size/1024)+' KB':(size/1048576).toFixed(1)+' MB'
+}
+const versionOf=n=>({id:n.id,revision:n.revision})
 async function download(id){
- saveBlob(await api('file',{id}),get(id).filename)
+ const n=get(id)
+ if(tg?.downloadFile&&tg.isVersionAtLeast?.('8.0')){
+  const {path}=await api('ticket',versionOf(n))
+  tg.downloadFile({url:location.origin+path,file_name:n.filename.replace(/[\\/]/g,'_')})
+  return
+ }
+ saveBlob(await api('file',versionOf(n)),n.filename)
 }
 function saveBlob(blob,name){
  const a=document.createElement('a')
@@ -221,51 +463,171 @@ function saveBlob(blob,name){
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-function read(id){
+async function copyValue(text){
+ try{
+  await navigator.clipboard.writeText(text)
+  notice(t('Скопировано|Copied|已复制'))
+ }catch{
+  const area=document.createElement('textarea')
+  modal.append(area)
+  area.readOnly=true
+  area.value=text
+  area.select()
+ }
+}
+function richText(text){
+ const parts=text.split(/(```[\s\S]*?```|https?:\/\/[^\s<>"`]+)/gi)
+ return parts.map((part,i)=>{
+  if(i%2===0)return safe(part)
+  if(part.startsWith('```'))return `<pre><code>${safe(part.slice(3,-3).trim())}</code><button onclick="copyValue(this.previousElementSibling.textContent)">${icon('Copy')}</button></pre>`
+  return '<a target="_blank" rel="noopener noreferrer" href="'+safe(part)+'">'+safe(part)+'</a>'
+ }).join('')
+}
+async function read(id){
  const n=get(id)
- popup(n.title,`<small>${safe(n.category)}</small><p>${safe(n.body)}</p>
- ${n.filename?`<button class="primary" style="overflow-wrap:anywhere" onclick="download(${id})">↓ ${safe(n.filename)}</button>`:''}
- ${owner?`<p><button onclick="pin(${id})">${icon('Pin')}${t(n.pinned?'Открепить|Unpin|取消置顶':'Закрепить|Pin|置顶')}</button></p>`:''}
- ${n.edit?`<p class="flex"><button onclick="createNote(${id})">${t('Изменить|Edit|编辑')}</button><button onclick="removeItem(${id})">${t('Удалить|Delete|删除')}</button></p>`:''}`)
+ if(!n)return
+ if(!owner)await api('inspect',versionOf(n))
+ const tags=n.tags.map(tag=>'#'+safe(tag)).join('  ')
+ const qrBody=n.body&&new TextEncoder().encode(n.body).length<=2000
+ const qrFile=n.size&&n.size<=2000&&/\.(conf|wg|txt|ovpn|ini|json|yaml)$/i.test(n.filename)
+ const image=noteIcon(n)==='Image'
+ const textFile=n.size<=300000&&/\.(conf|wg|txt|ovpn|ini|json|ya?ml|md|log|sh|csv|xml)$/i.test(n.filename)
+ popup(n.title,`
+ <div class="byline">${icon(noteIcon(n))}${safe(n.category)} · ${scopeOf(n)}</div>
+ ${tags?`<p class="muted">${tags}</p>`:''}
+ ${n.body?`<div class="bodyText">${richText(n.body)}</div>
+ <div class="bar"><button onclick="copyValue(get(${id}).body)">${icon('Copy')}${t(copyText)}</button>
+ ${qrBody?`<button onclick="preview(${id},'body')">${icon('QrCode')}QR</button>`:''}</div>`:''}
+ ${n.filename?`<div class="attachment"><button onclick="download(${id})">${icon('Download')}<span>${safe(n.filename)} <small> · ${sizeLabel(n.size)}</small></span></button>
+ <div class="bar">${image||textFile?`<button onclick="preview(${id},'preview')">${icon('Eye')}${t('Просмотр|Preview|预览')}</button>`:''}
+ ${qrFile?`<button onclick="preview(${id},'file')">${icon('QrCode')}QR</button>`:''}</div></div>`:''}
+ <div id="previewBox"></div>
+ <div class="bar actions">
+ ${n.edit?`<button onclick="createNote(${id})">${icon('Pencil')}${t('Изменить|Edit|编辑')}</button>`:''}
+ ${owner?`<button onclick="pin(${id})">${icon('Pin')}${t(n.pinned?'Открепить|Unpin|取消置顶':'Закрепить|Pin|置顶')}</button>
+ <button onclick="versions(${id})">${icon('History')}${t(historyText)}</button>`:''}
+ ${n.edit?`<button class="danger" onclick="removeItem(${id})">${icon('Trash2')}${t('Удалить|Delete|删除')}</button>`:''}
+ </div>`)
+}
+async function preview(id,mode){
+ const n=get(id)
+ const box=modal.querySelector('#previewBox')
+ box.textContent=t('Загрузка…|Loading…|加载中…')
+ const file=mode==='preview'
+ const blob=await api(file?'file':'qr',{...versionOf(n),value:mode})
+ if(!box.isConnected)return
+ releasePreview()
+ const image=file&&noteIcon(n)==='Image'
+ box.innerHTML='<button class="muted">'+t('Скрыть|Hide|隐藏')+'</button>'
+ box.firstChild.onclick=()=>{releasePreview();box.replaceChildren()}
+ if(file&&!image){
+  const code=document.createElement('pre')
+  code.textContent=await blob.text()
+  const copy=document.createElement('button')
+  copy.textContent=t(copyText)
+  copy.onclick=()=>copyValue(code.textContent)
+  box.append(code,copy)
+ }else{
+  const img=new Image()
+  previewUrl=URL.createObjectURL(blob)
+  img.src=previewUrl
+  img.alt=file?n.filename:'QR'
+  box.append(img)
+ }
+ box.scrollIntoView({block:'nearest'})
+}
+async function versions(id){
+ const n=get(id)
+ const list=await api('history',versionOf(n))
+ popup(t(historyText),'<button class="muted" onclick="read('+id+')">‹ '+safe(n.title)+'</button>'+
+ list.map(v=>`<details><summary>${date(v.stamp)} · ${safe(v.title)}</summary>
+ <p>${safe(v.body)}</p><p class="muted">${safe(v.filename)}</p>
+ <button class="primary" onclick="restoreVersion(${id},${v.version})">${t('Вернуть версию|Restore version|恢复版本')}</button></details>`).join('')+
+ (list.length?'':'<p>'+t('Здесь появятся предыдущие версии|Previous versions will appear here|这里将显示历史版本')+'</p>'))
+}
+async function restoreVersion(id,version){
+ if(!confirm(t('Вернуть эту версию и сделать материал личным?|Restore and make private?|恢复此版本并设为私人？')))return
+ await api('revert',{...versionOf(get(id)),version})
+ go(1)
+ read(id)
 }
 async function removeItem(id){
  if(!confirm(t('Переместить в корзину?|Move to trash?|移入回收站？')))return
- await api('delete',{id})
+ await api('delete',versionOf(get(id)))
  modal.close()
  go(1)
 }
 function createNote(id){
  const n=get(id)
- popup(t(n?'Изменить|Edit|编辑':add),`<form>
- <input required maxlength="100" placeholder="${t('Название|Title|标题')}">
- <input required maxlength="60" list="folders" placeholder="${t('Категория|Category|分类')}"><datalist id="folders"></datalist>
- <textarea maxlength="30000" rows="6" placeholder="${t('Текст или ссылка|Text or URL|文字或链接')}"></textarea>
- <small>${safe(n?.filename||'')} · max 10 MB</small><input type="file">
- <select><option value="all">${t('Всем участникам|All members|所有成员')}</option>${owner?'<option value="me">'+t(personal)+'</option>':''}</select>
+ const users=state.users.filter(u=>['reader','editor'].includes(u[2]))
+ const selected=n?.grants||[]
+ const deadline=selected[0]?.[1]||0
+ popup(t(n?'Изменить|Edit|编辑':'Новый материал|New item|新内容'),`<form id="compose">
+ <input required maxlength="100" name="heading" placeholder="${t('Название|Title|标题')}">
+ <input required maxlength="60" list="folders" name="category" placeholder="${t('Категория|Category|分类')}"><datalist id="folders"></datalist>
+ <textarea maxlength="30000" name="body" rows="5" placeholder="${t('Текст, ссылка или команда|Text, URL or command|文字、链接或命令')}"></textarea>
+ <input name="tags" placeholder="${t('Теги через запятую|Comma-separated tags|用逗号分隔标签')}">
+ <label class="picker">${icon('Paperclip')}<span>${safe(n?.filename||t('Прикрепить файл|Attach file|添加附件'))}</span><small>10 MB</small>
+ <input type="file" name="attachment"></label>
+ ${n?.filename?`<label class="inline"><input name="detach" type="checkbox">${t('Убрать вложение|Remove attachment|移除附件')}</label>`:''}
+ <label>${t('Доступ|Access|访问权限')}<select name="access">
+ ${owner?`<option value="me">${t(personal)}</option><option value="selected">${t(shareText)}</option>`:''}
+ <option value="all">${t(allText)}</option></select></label>
+ <div id="recipients" hidden>
+ ${users.length?users.map(([uid,name])=>`<label class="inline"><input type="checkbox" name="person" value="${uid}" ${selected.some(([v])=>v===uid)?'checked':''}>${safe(name)} · ${uid}</label>`).join(''):'<small>'+t('Сначала одобрите заявку участника|Approve a member first|请先批准成员')+'</small>'}
+ <select name="ttl">${deadline?`<option value="-1">${t('До|Until|截止')} ${date(deadline)}</option>`:''}
+ <option value="0">${t('Бессрочно|No expiry|永久')}</option>
+ <option value="1">${t('На час|1 hour|1 小时')}</option>
+ <option value="24">${t('На сутки|24 hours|24 小时')}</option>
+ <option value="168">${t('На неделю|7 days|7 天')}</option>
+ <option value="720">${t('На 30 дней|30 days|30 天')}</option></select></div>
  <button class="primary">${t('Сохранить|Save|保存')}</button></form>`)
  const form=modal.querySelector('form')
- const [title,cat,body,file,access,save]=form.elements
+ const fields=form.elements
+ const save=form.querySelector('button')
+ const recipients=form.querySelector('#recipients')
  for(const c of cats)document.getElementById('folders').append(new Option(c,c))
- title.value=n?.title||''
- cat.value=n?.category||cats[category]||''
- body.value=n?.body||''
- access.value=(n?.private??owner)?'me':'all'
+ fields.heading.value=n?.title||''
+ fields.category.value=n?.category||folder||''
+ fields.body.value=n?.body||''
+ fields.tags.value=n?.tags.join(', ')||''
+ fields.access.value=selected.length?'selected':(n?.private??owner)?'me':'all'
+ fields.access.onchange=()=>{recipients.hidden=fields.access.value!=='selected'}
+ fields.access.onchange()
+ fields.attachment.onchange=()=>{
+  const file=fields.attachment.files[0]
+  if(!file)return
+  form.querySelector('.picker span').textContent=file.name
+  if(!fields.heading.value)fields.heading.value=file.name.slice(0,100)
+  if(fields.detach)fields.detach.checked=false
+ }
+ form.oninput=()=>{modal.dataset.dirty='yes'}
  form.onsubmit=async e=>{
   e.preventDefault()
-  const f=file.files[0]
-  if(f&&(f.size>10000000||!f.size))return alert('1 B – 10 MB')
+  const file=fields.attachment.files[0]
+  if(file&&(file.size>10000000||!file.size))return alert('1 B – 10 MB')
+  const people=recipients.hidden?[]:[...new FormData(form).getAll('person')].map(Number)
+  if(!recipients.hidden&&!people.length)return alert(t('Выберите получателя|Choose a recipient|请选择接收人'))
+  const tags=fields.tags.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean)
+  if(tags.length>20||tags.some(v=>v.length>40))return alert(t('До 20 тегов по 40 символов|Up to 20 tags of 40 characters|最多 20 个标签，每个 40 个字符'))
+  const data={id,revision:n?.revision,title:fields.heading.value.trim(),category:fields.category.value.trim(),
+   body:fields.body.value,tags,private:fields.access.value!=='all',people,ttl:Number(fields.ttl.value),deadline,
+   detach:fields.detach?.checked,filename:file?.name}
+  if(!data.title||!data.category)return alert(t('Заполните название и категорию|Enter title and category|请输入标题和分类'))
+  if(owner&&!data.private&&(!n||n.private||file)&&!confirm(t('Открыть доступ всем участникам?|Share with all members?|对所有成员开放？')))return
   save.disabled=true
   try{
-   let upload=''
-   if(f)upload=await new Promise((resolve,reject)=>{
+   if(file&&!data.detach)data.upload=await new Promise((resolve,reject)=>{
     const reader=new FileReader()
     reader.onload=()=>resolve(reader.result.split(',')[1])
     reader.onerror=reject
-    reader.readAsDataURL(f)
+    reader.readAsDataURL(file)
    })
-   await api(n?'edit':'add',{id,title:title.value.trim(),category:cat.value.trim(),body:body.value,private:access.value==='me',upload,filename:f?.name})
+   await api(n?'edit':'add',data)
+   if(!form.isConnected)return
    modal.close()
    go(1)
+   notice(t('Сохранено|Saved|已保存'))
   }finally{save.disabled=false}
  }
 }
@@ -476,6 +838,7 @@ const sections={
  backups:'Резервные копии|Backups|备份'
 }
 const actions={
+ qr:'Создан QR-код|QR generated|生成二维码',revert:'Возврат версии|Version restored|已还原版本',
  menu_save:'Меню изменено|Menu updated|菜单已更新',menu_reset:'Меню сброшено|Menu reset|菜单已重置',
  ...labels,request:'Заявка на доступ|Access requested|申请访问',
  join:'Вход по приглашению|Invite accepted|通过邀请加入',
@@ -516,15 +879,30 @@ function admin(section){
  app.querySelector('h1').textContent=t(pages[3])
  const icons=['ArrowUpRight','FileText','FolderOpen','Server']
  const counts=[state.invites.length,state.events.length,state.trash.length,state.backups.length]
- content.innerHTML=`<button class="primary" style="margin-top:22px" onclick="admin('design')">${icon('Settings')}${t(designTitle)}</button><div class="grid dashboard">`+tools.map((key,i)=>
+ const members=state.users.filter(u=>['reader','editor'].includes(u[2])).length
+ const stats=[[t('Материалы|Items|内容'),state.notes.length],[t('Участники|Members|成员'),members],[t('База|Database|数据库'),sizeLabel(state.database_size)]]
+ content.innerHTML='<div class="summary">'+stats.map(([label,value])=>`<div><b>${value}</b><small>${label}</small></div>`).join('')+'</div>'+
+ `<button class="primary" style="margin-top:22px" onclick="admin('design')">${icon('Settings')}${t(designTitle)}</button><div class="grid dashboard">`+tools.map((key,i)=>
   `<button class="tile" onclick="admin('${key}')"><span>${icon(icons[i])}<small>${counts[i]}</small></span><b>${t(sections[key])}</b></button>`
  ).join('')+'</div><h2>'+t('Доступ|Access|访问权限')+'</h2>'+
- rows(state.users.map(([id,name,role])=>{
+ rows([...state.users].sort((a,b)=>Number(b[2]==='pending')-Number(a[2]==='pending')).map(([id,name,role])=>{
   const choices=Object.keys(labels).filter(r=>r!=='owner'&&(r!=='pending'||role===r))
-  return `<div class="row"><span class="grow">${safe(name)}<br><small>${id}</small></span>
+  return `<div class="row"><span class="grow">${safe(name)}<br><small>${id}</small>
+   ${['reader','editor'].includes(role)?`<button class="accessView" onclick="userView(${id})">${icon('Eye')}${t('Что видит|Access|查看权限')}</button>`:''}</span>
    <select style="width:48%" onchange="changeRole(${id},this.value)">
    ${choices.map(r=>`<option value="${r}" ${role===r?'selected':''}>${t(labels[r])}</option>`).join('')}</select></div>`
  }).join(''))
+}
+async function userView(id){
+ await api('admin')
+ const person=state.users.find(u=>u[0]===id)
+ if(!person||!['reader','editor'].includes(person[2]))return admin()
+ const visible=state.notes.filter(n=>!n.private||n.grants.some(([uid])=>uid===id))
+ popup(person[1],rows(visible.map(n=>{
+  const expiry=n.grants.find(([uid])=>uid===id)?.[1]
+  const access=expiry?t('До|Until|截止')+' '+date(expiry):scopeOf(n)
+  return `<div class="row"><button class="grow" onclick="createNote(${n.id})"><span class="grow"><b>${safe(n.title)}</b><small>${access}</small></span>${icon('Pencil')}</button></div>`
+ }).join('')))
 }
 async function changeRole(id,value){
  if(confirm(t('Изменить доступ?|Change access?|修改权限？')))await api('role',{id,value})
@@ -573,7 +951,7 @@ async function copyInvite(button){
 function showEvents(){
  const titles=new Map(state.notes.map(n=>[n.id,n.title]))
  for(const [id,,title] of state.trash)titles.set(id,title)
- const materials=['add','edit','pin','unpin','delete','purge','file','restore']
+ const materials=['qr','revert','add','edit','pin','unpin','delete','purge','file','restore']
  content.innerHTML+=rows(state.events.map(([stamp,uid,action,detail])=>{
   const who=uid===0?t('Система|System|系统'):state.users.find(u=>u[0]===uid)?.[1]||t(labels.owner)
   let target=detail?' · '+safe(detail):''
@@ -620,6 +998,12 @@ async function pin(id){
  modal.close()
  go(0)
 }
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!modal.open&&page<3){
+  e.preventDefault()
+  document.querySelector('.search input').focus()
+ }
+})
 tg?.ready()
 tg?.expand()
 api().then(()=>{

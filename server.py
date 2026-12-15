@@ -9,7 +9,7 @@ import threading
 import backup
 import time
 from contextlib import asynccontextmanager, contextmanager
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, quote
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import FastAPI, Header, HTTPException, Response
@@ -49,6 +49,10 @@ with database() as db:
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT,role TEXT);
     CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT,author INTEGER,
         private INTEGER,data BLOB,file BLOB,source INTEGER UNIQUE);
+    CREATE TABLE IF NOT EXISTS grants(nid INTEGER,uid INTEGER,expires INTEGER,PRIMARY KEY(nid,uid));
+    CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY AUTOINCREMENT,nid INTEGER,
+        stamp INTEGER DEFAULT (unixepoch()),data BLOB,file BLOB,changed INTEGER);
+    CREATE INDEX IF NOT EXISTS by_note ON versions(nid,id);
     CREATE TABLE IF NOT EXISTS stars(uid INTEGER,nid INTEGER,PRIMARY KEY(uid,nid));
     CREATE TABLE IF NOT EXISTS invites(
         id INTEGER PRIMARY KEY AUTOINCREMENT,digest BLOB UNIQUE,expires INTEGER,
@@ -117,6 +121,8 @@ app = FastAPI(openapi_url=None, lifespan=lifespan)
 
 
 def purge(db,nid):
+    db.execute('DELETE FROM versions WHERE nid=?',(nid,))
+    db.execute('DELETE FROM grants WHERE nid=?',(nid,))
     db.execute('DELETE FROM stars WHERE nid=?',(nid,))
     db.execute('DELETE FROM pins WHERE nid=?',(nid,))
     db.execute('DELETE FROM notes WHERE id=?',(nid,))
@@ -147,6 +153,7 @@ def admin_data(db):
             SELECT nid,deleted,data FROM trash JOIN notes ON nid=notes.id ORDER BY deleted DESC"""):
         trash.append([nid,stamp,json.loads(unseal(record))['title']])
     return dict(
+        database_size=os.path.getsize(DB),
         trash=trash,
         backups=backup.snapshots(),
         invites=db.execute("""SELECT id,expires,quota,used FROM invites
@@ -305,6 +312,12 @@ class Action(BaseModel):
     value: str = ''
     hours: int = Field(24, ge=1, le=720)
     quota: int = Field(1, ge=1, le=50)
+    people: list[int] = Field(default_factory=list,max_length=500)
+    tags: list[str] = Field(default_factory=list,max_length=20)
+    detach: bool = False
+    ttl: int = Field(0,ge=-1,le=8760)
+    deadline: int = Field(0,ge=0,le=2**53-1)
+    version: int = 0
 
 
 def require(condition):
@@ -318,10 +331,146 @@ def chunks(file):
             yield chunk
 
 
+def archive(db, nid, replacing):
+    # Store an old file only when the attachment changes. Text edits reuse it.
+    db.execute("""
+        INSERT INTO versions(nid,data,file,changed)
+        SELECT id,data,CASE WHEN ? THEN file END,? FROM notes WHERE id=?
+    """,(replacing,replacing,nid))
+    db.execute("""
+        DELETE FROM versions WHERE nid=? AND id NOT IN
+        (SELECT id FROM versions WHERE nid=? ORDER BY id DESC LIMIT 5)
+    """,(nid,nid))
+
+
+def revert(db, action):
+    version = db.execute('SELECT data FROM versions WHERE nid=? AND id=?',
+                         (action.id,action.version)).fetchone()
+    if not version:
+        raise HTTPException(409)
+    # First replacement at or after this version contains its original attachment.
+    attachment = db.execute("""
+        SELECT file FROM versions WHERE nid=? AND id>=? AND changed=1 ORDER BY id LIMIT 1
+    """,(action.id,action.version)).fetchone()
+    archive(db,action.id,attachment is not None)
+    if attachment:
+        db.execute('UPDATE notes SET file=? WHERE id=?',(attachment[0],action.id))
+    restored = json.loads(unseal(version[0]))
+    restored['updated'] = int(time.time())
+    db.execute('UPDATE notes SET data=?,private=1 WHERE id=?',
+               (seal(json.dumps(restored).encode()),action.id))
+    db.execute('DELETE FROM grants WHERE nid=?',(action.id,))
+    db.execute('DELETE FROM pins WHERE nid=?',(action.id,))
+    audit(db,OWNER,'revert',action.id)
+
+
+def save_note(db, uid, access, a):
+    owner = uid==OWNER
+    require(owner or (access=='editor' and not a.private and not a.people))
+    tags = list(dict.fromkeys(t.strip().lstrip('#') for t in a.tags if t.strip().lstrip('#')))
+    if not a.title.strip() or not a.category.strip() or any(len(tag)>40 for tag in tags):
+        raise HTTPException(422)
+    if a.people:
+        require(owner and a.private)
+        if any(role(db,target) not in ('reader','editor') for target in a.people):
+            raise HTTPException(409)
+    replacing = bool(a.upload or a.detach)
+    blob = None
+    if a.upload:
+        try:
+            data = base64.b64decode(a.upload, validate=True)
+        except ValueError:
+            raise HTTPException(400)
+        if len(data)>10_000_000 or not a.filename:
+            raise HTTPException(422)
+        blob = seal(data)
+    elif a.op=='edit' and not a.detach:
+        old = db.execute('SELECT data FROM notes WHERE id=?',(a.id,)).fetchone()[0]
+        a.filename = json.loads(unseal(old))['filename']
+    else:
+        a.filename = ''
+    now = int(time.time())
+    record = seal(json.dumps(dict(title=a.title.strip(),body=a.body,category=a.category.strip(),
+                                  filename=a.filename,tags=tags,updated=now)).encode())
+    if a.op=='add':
+        cursor = db.execute('INSERT INTO notes(author,private,data,file) VALUES(?,?,?,?)',
+                            (uid,a.private,record,blob))
+        nid = cursor.lastrowid
+    else:
+        nid = a.id
+        archive(db,nid,replacing)
+        db.execute("""UPDATE notes SET private=?,data=?,file=CASE WHEN ? THEN ? ELSE file END
+                      WHERE id=?""",(a.private,record,replacing,blob,nid))
+    db.execute('DELETE FROM grants WHERE nid=?',(nid,))
+    if a.people:
+        expiry = now+a.ttl*3600 if a.ttl else 0
+        if a.ttl == -1:
+            # Preserve the original deadline during an ordinary edit.
+            expiry = a.deadline
+            if expiry<=now:
+                raise HTTPException(409)
+        db.executemany('INSERT INTO grants VALUES(?,?,?)',[(nid,target,expiry) for target in set(a.people)])
+    audit(db,uid,a.op,nid)
+    return nid
+
+
+def qr_response(db, uid, nid, source):
+    import segno
+    import io
+    if source=='file':
+        blob = db.execute('SELECT file FROM notes WHERE id=?',(nid,)).fetchone()[0]
+        require(blob is not None)
+        raw = unseal(blob)
+    else:
+        record = db.execute('SELECT data FROM notes WHERE id=?',(nid,)).fetchone()[0]
+        raw = json.loads(unseal(record))['body'].encode()
+    if not raw or len(raw)>2000 or b'\x00' in raw:
+        raise HTTPException(422)
+    try:
+        raw.decode()
+    except UnicodeDecodeError:
+        raise HTTPException(422)
+    output = io.BytesIO()
+    segno.make_qr(raw, mode='byte',error='L').save(output,kind='png',scale=6)
+    audit(db,uid,'qr',nid)
+    return Response(output.getvalue(),media_type='image/png',headers={'Cache-Control':'no-store'})
+
+
+# Used by both catalog and individual operations, including Telegram callbacks.
+VISIBLE = """(n.private=0 OR :owner OR EXISTS (
+    SELECT 1 FROM grants g WHERE g.nid=n.id AND g.uid=:uid AND (g.expires=0 OR g.expires>unixepoch())
+)) AND NOT EXISTS (SELECT 1 FROM trash t WHERE t.nid=n.id)"""
+
+
+def library(db, uid, access):
+    owner = uid==OWNER
+    grants = {}
+    if owner:
+        for nid,target,end in db.execute('SELECT nid,uid,expires FROM grants WHERE expires=0 OR expires>unixepoch()'):
+            grants.setdefault(nid,[]).append((target,end))
+    query = """
+        SELECT n.id,n.author,n.private,n.data,s.uid,p.stamp,length(n.file)
+        FROM notes n LEFT JOIN stars s ON n.id=s.nid AND s.uid=:uid
+        LEFT JOIN pins p ON p.nid=n.id WHERE """ + VISIBLE + ' ORDER BY n.id DESC'
+    notes = []
+    for nid,author,private,data,star,pinned,size in db.execute(query,dict(uid=uid,owner=owner)):
+        note = json.loads(unseal(data))
+        note.setdefault('tags',[])
+        note.setdefault('updated',0)
+        note.update(id=nid,pinned=pinned or 0,private=bool(private),star=bool(star),
+                    edit=owner or (access=='editor' and author==uid and not private),
+                    size=max(0,(size or 0)-28),revision=hashlib.sha256(data).hexdigest())
+        if owner:
+            note['grants']=grants.get(nid,[])
+        notes.append(note)
+    return notes
+
+
 def execute(uid, a):
     if a.op in ('menu_get','menu_save','menu_reset'):
         return edit_menu(uid,a)
     link = None
+    saved = None
     if a.op == 'export':
         require(uid==OWNER and backup.PATTERN.fullmatch(a.value))
         try:
@@ -365,17 +514,43 @@ def execute(uid, a):
         elif a.op == 'role':
             require(owner and a.id != OWNER and a.value in ('reader','editor','blocked'))
             require(db.execute('UPDATE users SET role=? WHERE id=?', (a.value, a.id)).rowcount)
+            if a.value=='blocked':
+                db.execute('DELETE FROM grants WHERE uid=?',(a.id,))
             audit(db,uid,a.value,a.id)
-        elif a.op in ('star','unstar','file','delete','edit','pin','unpin'):
-            row = db.execute('SELECT author,private FROM notes WHERE id=? AND id NOT IN (SELECT nid FROM trash)',(a.id,)).fetchone()
-            require(row and (owner or not row[1]))
+        elif a.op in ('star','unstar','file','delete','edit','pin','unpin','history','revert','qr','ticket','inspect'):
+            row = db.execute('SELECT author,private,data FROM notes n WHERE n.id=:id AND '+VISIBLE,
+                             dict(id=a.id,uid=uid,owner=owner)).fetchone()
+            require(row)
+            if a.revision and a.revision!=hashlib.sha256(row[2]).hexdigest():
+                raise HTTPException(409)
+            if a.op=='inspect':
+                return {'ok':True}
+            if a.op=='ticket':
+                meta = json.loads(unseal(row[2]))
+                require(meta['filename'] and a.revision)
+                payload = json.dumps(['download',uid,a.id,a.revision,int(time.time())+90]).encode()
+                token = base64.urlsafe_b64encode(seal(payload)).decode()
+                return {'path':'/download/'+token}
+            if a.op=='qr':
+                return qr_response(db,uid,a.id,a.value)
+            if a.op=='history':
+                require(owner)
+                return [dict(version=vid,stamp=stamp,**json.loads(unseal(data)))
+                        for vid,stamp,data in db.execute(
+                            'SELECT id,stamp,data FROM versions WHERE nid=? ORDER BY id DESC',(a.id,))]
             if a.op == 'file':
                 blob = db.execute('SELECT file FROM notes WHERE id=?',(a.id,)).fetchone()[0]
                 require(blob is not None)
                 audit(db,uid,'file',a.id)
+                filename = quote(json.loads(unseal(row[2]))['filename'],safe='')
                 return Response(unseal(blob),media_type='application/octet-stream',
-                                headers={'Content-Disposition':'attachment'})
-            if a.op in ('pin','unpin'):
+                                headers={'Content-Disposition':"attachment; filename*=UTF-8''"+filename,
+                                         'Access-Control-Allow-Origin':'https://web.telegram.org',
+                                         'Cache-Control':'private, no-store'})
+            if a.op=='revert':
+                require(owner)
+                revert(db,a)
+            elif a.op in ('pin','unpin'):
                 require(owner)
                 if a.op=='pin':
                     db.execute('INSERT OR REPLACE INTO pins VALUES(?,?)',(a.id,time.time_ns()//1000))
@@ -387,44 +562,33 @@ def execute(uid, a):
             elif a.op == 'unstar':
                 db.execute('DELETE FROM stars WHERE uid=? AND nid=?',(uid,a.id))
             else:
-                require(owner or (access=='editor' and row[0]==uid))
+                require(owner or (access=='editor' and row[0]==uid and not row[1]))
                 if a.op == 'delete':
                     db.execute('INSERT INTO trash VALUES(?,unixepoch())',(a.id,))
                     db.execute('DELETE FROM pins WHERE nid=?',(a.id,))
                     audit(db,uid,'delete',a.id)
         if a.op in ('add','edit'):
-            require((owner or (access=='editor' and not a.private)) and a.title.strip() and a.category.strip())
-            blob = None
-            if a.upload:
-                try:
-                    data = base64.b64decode(a.upload, validate=True)
-                except ValueError:
-                    raise HTTPException(400)
-                require(len(data)<=10_000_000 and a.filename)
-                blob = seal(data)
-            elif a.op=='edit':
-                old = db.execute('SELECT data FROM notes WHERE id=?',(a.id,)).fetchone()[0]
-                a.filename = json.loads(unseal(old))['filename']
-            else:
-                a.filename = ''
-            record = seal(json.dumps(dict(title=a.title,body=a.body,category=a.category,filename=a.filename)).encode())
-            if a.op=='add':
-                cursor = db.execute('INSERT INTO notes(author,private,data,file) VALUES(?,?,?,?)',(uid,a.private,record,blob))
-            else:
-                db.execute('UPDATE notes SET private=?,data=?,file=coalesce(?,file) WHERE id=?',(a.private,record,blob,a.id))
-            audit(db,uid,a.op,cursor.lastrowid if a.op=='add' else a.id)
-        notes = []
-        for nid,author,private,data,star,pinned in db.execute("""
-            SELECT n.id,author,private,data,s.uid,p.stamp FROM notes n LEFT JOIN stars s ON n.id=s.nid AND s.uid=?
-            LEFT JOIN pins p ON p.nid=n.id
-            WHERE (private=0 OR ?) AND n.id NOT IN (SELECT nid FROM trash) ORDER BY n.id DESC""",(uid,owner)):
-            notes.append(dict(id=nid,pinned=pinned or 0,private=bool(private),star=bool(star),edit=owner or
-                              (author==uid and access=='editor'),**json.loads(unseal(data))))
+            saved = save_note(db,uid,access,a)
+        notes = library(db,uid,access)
         users = db.execute('SELECT id,name,role FROM users WHERE id!=?',(OWNER,)).fetchall() if owner else []
-        result = dict(role=access,notes=notes,users=users)
+        result = dict(role=access,notes=notes,users=users,saved=saved)
         if owner and a.op in ('admin','role','backup','invite','revoke','restore','purge'):
             result.update(admin_data(db),link=link)
         return result
+
+
+@app.get('/download/{token}')
+def download(token: str):
+    from cryptography.exceptions import InvalidTag
+    if len(token)>512:
+        raise HTTPException(404)
+    try:
+        ticket = unseal(base64.urlsafe_b64decode(token))
+        kind,uid,nid,revision,expiry = json.loads(ticket)
+    except (InvalidTag, ValueError, TypeError):
+        raise HTTPException(404)
+    require(kind=='download' and time.time()<expiry)
+    return execute(uid, Action(op='file',id=nid,revision=revision))
 
 
 @app.get('/')

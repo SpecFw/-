@@ -9,6 +9,7 @@ from server import TOKEN, OWNER, Action, execute, database, role, redeem, audit,
 client = httpx.Client(timeout=45)
 url = 'https://' + os.environ['DOMAIN']
 drafts = {}
+searches = {}
 
 
 def telegram(method, **payload):
@@ -109,11 +110,14 @@ def handle(update):
         return send_menu(uid,user,lang,access,[])
     if access=='blocked':
         return send(uid,tr('Доступ закрыт','Access denied','禁止访问'))
+    if action in ('home','add') or text=='/start':
+        searches.pop(uid,None)
+    expiry,query = searches.get(uid,(0,None))
+    if expiry>time.time() and query is None and text.strip() and not text.startswith('/'):
+        text='/find '+text.strip()
     state = execute(uid,Action())
     notes = state['notes']
     if uid==OWNER:
-        if action in ('home','add') or text=='/start':
-            drafts.pop(uid,None)
         if action=='admin':
             rows = [[(f'{name[:24]} · {i}',f'user:{i}')] for i,name,r in state['users'] if r=='pending']
             admin = [(tr('Управление ↗','Manage ↗','管理 ↗'),'web?admin=1')]
@@ -139,39 +143,90 @@ def handle(update):
                                'Send or forward text, a photo or a file up to 10 MB.',
                                '请发送或转发文字、照片或文件（最多 10 MB）。'),back)
         if action.startswith('save:'):
-            draft = drafts.get(uid)
-            if draft and draft[0]==action and time.time()<draft[1]:
-                execute(uid,draft[2])
-                drafts.pop(uid)
-                return send(uid,tr('Сохранено · Только я','Saved · Only me','已保存 · 仅自己'),web,back)
-        if not cb and not text.startswith('/') and (text or msg.get('document') or msg.get('photo')):
+            draft = drafts.get(action)
+            if not draft or time.time()>=draft[0]:
+                return send(uid,tr('Уже сохранено или истекло время подтверждения.',
+                                   'Already saved or confirmation expired.','已保存或确认已过期。'),back)
+            _,note,file_id=draft
+            try:
+                if file_id:
+                    path = telegram('getFile',file_id=file_id)['file_path']
+                    data = client.get(f'https://api.telegram.org/file/bot{TOKEN}/{path}').raise_for_status().content
+                    if not data or len(data)>10_000_000:
+                        return send(uid,'1 B – 10 MB',back)
+                    note=note.model_copy(update={'upload':base64.b64encode(data).decode()})
+                saved = execute(uid,note)['saved']
+            except Exception:
+                return send(uid,tr('Не удалось сохранить. Повторите попытку.',
+                                   'Could not save. Try again.','保存失败，请重试。'),
+                            [(tr('Повторить','Retry','重试'),action)],back)
+            drafts.pop(action)
+            return send(uid,tr('Сохранено · Только я','Saved · Only me','已保存 · 仅自己'),
+                        [(web[0][0],f'web?note={saved}')],back)
+        if not cb and not text.startswith('/') and (text.strip() or msg.get('document') or msg.get('photo')):
             doc = msg.get('document') or msg.get('photo',[{}])[-1]
             body = text or msg.get('caption','')
-            filename = doc.get('file_name','photo.jpg') if doc else ''
-            upload = ''
-            if doc:
-                if doc.get('file_size',0)>10_000_000:
-                    return send(uid,'Max 10 MB',back)
-                path = telegram('getFile',file_id=doc['file_id'])['file_path']
-                data = client.get(f'https://api.telegram.org/file/bot{TOKEN}/{path}').raise_for_status().content
-                upload = base64.b64encode(data).decode()
+            filename = doc.get('file_name','photo.jpg')[:240] if doc else ''
+            if doc.get('file_size',0)>10_000_000:
+                return send(uid,'Max 10 MB',back)
             note = Action(op='add',title=(filename or body.strip().split('\n')[0])[:100],
-                          category=tr('Входящие','Inbox','收件箱'),body=body,filename=filename,upload=upload)
+                          category=tr('Входящие','Inbox','收件箱'),body=body,filename=filename)
             key = f"save:{msg['message_id']}"
-            drafts[uid] = (key,time.time()+900,note)
+            drafts[key] = (time.time()+900,note,doc.get('file_id'))
             return send(uid,note.title,[(tr('Сохранить лично','Save privately','仅自己保存'),key)],back)
     if action=='search':
-        return send(uid,tr('Отправьте /find и запрос','Send /find followed by a query','发送 /find 和关键词'),back)
-    if action.startswith('note:'):
+        searches[uid]=(time.time()+300,None)
+        return send(uid,tr('Напишите, что найти.','What are you looking for?','请输入搜索内容。'),back)
+    if action.startswith(('note:','star:','unstar:')):
+        command, raw_id = action.split(':')
         for note in notes:
-            if action==f"note:{note['id']}":
-                return send(uid,note['title']+'\n'+note['category'],[(web[0][0],f"web?note={note['id']}")],back)
-    if action in ('list','stars','pins') or text.startswith('/find '):
-        q = text[6:].casefold()
-        rows = [[(n['title'][:45],f"note:{n['id']}")] for n in notes if
-                (action!='stars' or n['star']) and (action!='pins' or n['pinned'])
-                and q in (n['title']+' '+n['body']).casefold()]
-        return send(uid,tr('Материалов','Items','条目')+f' · {len(rows)}',*rows[:10],web,back)
+            if str(note['id'])!=raw_id:
+                continue
+            if command!='note':
+                execute(uid,Action(op=command,id=note['id']))
+                note['star']=command=='star'
+            mark = (tr('Убрать из избранного','Unsave','取消收藏'),'unstar:') if note['star'] else (
+                tr('В избранное','Save','收藏'),'star:')
+            title = note['title']+'\n'+note['category']
+            if note['tags']:
+                title += '\n'+'  '.join('#'+tag for tag in note['tags'])
+            return send(uid,title,[(web[0][0],f'web?note={raw_id}')],[(mark[0],mark[1]+raw_id)],back)
+        return send(uid,tr('Материал недоступен','Item unavailable','内容不可用'),back)
+    if action.split(':')[0] in ('list','stars','pins','results') or text.startswith('/find '):
+        mode, _, number = action.partition(':')
+        page = int(number or 0)
+        terms = []
+        if text.startswith('/find '):
+            mode='results'
+            searches[uid]=(time.time()+300,text[6:].strip())
+        if mode=='results':
+            expiry,query=searches.get(uid,(0,None))
+            if expiry<time.time() or not query:
+                return send(uid,tr('Повторите поиск','Search again','请重新搜索'),back)
+            terms=query.casefold().split()
+        matches=[]
+        for note in notes:
+            if (mode=='stars' and not note['star']) or (mode=='pins' and not note['pinned']):
+                continue
+            fields=[note['title'],note['category'],note['body'],note['filename'],*note['tags']]
+            combined=' '.join(fields).casefold()
+            if all(word in combined for word in terms):
+                matches.append(note)
+        pages=max(1,(len(matches)+7)//8)
+        page=min(max(0,page),pages-1)
+        rows=[[(('★ ' if n['star'] else '')+n['title'][:45],f"note:{n['id']}")]
+              for n in matches[page*8:page*8+8]]
+        arrows=[]
+        if page>0:
+            arrows.append(('‹',f'{mode}:{page-1}'))
+        if page+1<pages:
+            arrows.append(('›',f'{mode}:{page+1}'))
+        if arrows:
+            rows.append(arrows)
+        counter = f' · {len(matches)}'
+        if pages>1:
+            counter += f'   /   {page+1} из {pages}' if lang==0 else f'   ·   {page+1}/{pages}'
+        return send(uid,tr('Материалов','Items','条目')+counter,*rows,web,back)
     if action=='profile':
         return send(uid,f'?  ·  {access}\nID {uid}',web,back)
     send_menu(uid,user,lang,access,notes)
@@ -187,6 +242,10 @@ if __name__=='__main__':
                 with database() as db:
                     db.execute("INSERT OR REPLACE INTO settings VALUES('bot',?)",(username,))
                 ready = True
+            for cache in (searches,drafts):
+                for key,item in list(cache.items()):
+                    if item[0]<time.time():
+                        cache.pop(key)
             for update in telegram('getUpdates',offset=offset,timeout=30,allowed_updates=['message','callback_query']):
                 try:
                     handle(update)
