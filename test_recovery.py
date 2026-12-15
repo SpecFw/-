@@ -50,6 +50,23 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(),data)
         self.assertEqual(self.act('file',id=self.note['id']).body,b'abc')
 
+    def test_chat_file_requires_current_access_and_version(self):
+        action=server.Action(op='chat_file',id=self.note['id'],revision=self.note['revision'])
+        with patch.object(server.httpx,'post') as post:
+            post.return_value.json.return_value={'ok':True}
+            server.execute(22,action)
+            self.assertEqual(post.call_args.kwargs['data']['chat_id'],22)
+            self.assertEqual(post.call_args.kwargs['files']['document'][:2],('file.txt',b'abc'))
+            self.act('edit',id=action.id,category='Inbox',title='Updated',private=False)
+            with self.assertRaises(server.HTTPException) as stale:
+                server.execute(22,action)
+            self.assertEqual(stale.exception.status_code,409)
+            self.act('role',id=22,value='blocked')
+            with self.assertRaises(server.HTTPException) as denied:
+                server.execute(22,action)
+            self.assertEqual(denied.exception.status_code,403)
+            self.assertEqual(post.call_count,1)
+
     def test_stale_batch_is_atomic(self):
         other=self.act('add',title='Other',category='Inbox')['notes'][0]
         selection={self.note['id']:self.note['revision'],other['id']:'stale'}

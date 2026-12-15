@@ -4,6 +4,7 @@ import base64
 import json
 
 import httpx
+from fastapi import HTTPException
 from server import TOKEN, OWNER, Action, execute, database, role, redeem, audit, menu_for, requests_open
 
 client = httpx.Client(timeout=45)
@@ -166,8 +167,12 @@ def handle(update):
             drafts.pop(action)
             return send(uid,tr('Сохранено · Только я','Saved · Only me','已保存 · 仅自己'),
                         [(web[0][0],f'web?note={saved}')],back)
-        if not cb and not text.startswith('/') and (text.strip() or msg.get('document') or msg.get('photo')):
-            doc = msg.get('document') or msg.get('photo',[{}])[-1]
+        doc = msg.get('document') or msg.get('photo',[{}])[-1]
+        for kind,default in [('video','video.mp4'),('audio','audio.mp3'),('voice','voice.ogg'),('animation','animation.mp4')]:
+            if msg.get(kind):
+                doc={'file_name':default,**msg[kind]}
+                break
+        if not cb and not text.startswith('/') and (text.strip() or doc):
             body = text or msg.get('caption','')
             filename = doc.get('file_name','photo.jpg')[:240] if doc else ''
             if doc.get('file_size',0)>10_000_000:
@@ -180,6 +185,18 @@ def handle(update):
     if action=='search':
         searches[uid]=(time.time()+300,None)
         return send(uid,tr('Напишите, что найти.','What are you looking for?','请输入搜索内容。'),back)
+    if action.startswith('file:'):
+        parts = action.split(':')
+        note = next((n for n in notes if str(n['id'])==parts[1]),None)
+        if len(parts)!=3 or not note or not note['filename'] or note['revision'][:24]!=parts[2]:
+            return send(uid,tr('Файл недоступен или изменился','File unavailable or changed','文件已更改或不可用'),back)
+        try:
+            execute(uid,Action(op='chat_file',id=note['id'],revision=note['revision']))
+        except HTTPException as error:
+            if error.status_code==502:
+                return send(uid,tr('Ошибка отправки. Попробуйте снова.','Delivery failed. Try again.','发送失败，请重试。'),back)
+            return send(uid,tr('Файл недоступен','File unavailable','文件不可用'),back)
+        return
     if action.startswith(('note:','star:','unstar:')):
         command, raw_id = action.split(':')
         for note in notes:
@@ -193,7 +210,12 @@ def handle(update):
             title = note['title']+'\n'+note['category']
             if note['tags']:
                 title += '\n'+'  '.join('#'+tag for tag in note['tags'])
-            return send(uid,title,[(web[0][0],f'web?note={raw_id}')],[(mark[0],mark[1]+raw_id)],back)
+            buttons = [[(web[0][0],f'web?note={raw_id}')]]
+            if note['filename']:
+                title += '\n📎 '+note['filename']
+                buttons.append([(tr('Просмотр ↗','Preview ↗','预览 ↗'),f'web?note={raw_id}&preview=1'),
+                                (tr('Получить файл','Get file','获取文件'),f"file:{raw_id}:{note['revision'][:24]}")])
+            return send(uid,title,*buttons,[(mark[0],mark[1]+raw_id)],back)
         return send(uid,tr('Материал недоступен','Item unavailable','内容不可用'),back)
     if action.split(':')[0] in ('list','stars','pins','results') or text.startswith('/find '):
         mode, _, number = action.partition(':')

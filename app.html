@@ -287,6 +287,20 @@ summary{cursor:pointer}
  .backupActions button{font-size:13px}
  .backupActions .primary{padding:11px}
 }
+.viewerTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+.viewerTools button{background:var(--surface);border:1px solid var(--edge);padding:10px 12px;min-width:36px;justify-content:center}
+.viewer>.muted{overflow-wrap:anywhere;max-width:100%}
+.stage{overflow:auto;max-height:54dvh;min-height:80px;overscroll-behavior:contain;border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
+.stage:has(pre){background:#111;color:#eee}
+.stage pre{margin:0;max-height:none;overflow:visible;background:none;line-height:1.55;font:14px/1.6 monospace;tab-size:2}
+.stage pre.nowrap{white-space:pre}
+.stage canvas,.stage img{position:static;mask-image:none;display:block;height:auto;width:100%;margin:auto}
+.stage video,.stage audio{display:block;width:100%;max-height:52dvh}
+.stage audio{margin:14px auto}
+dialog:has(.viewer){width:min(900px,96vw)}
+.viewer .bar{margin-bottom:0}
+.attachment .fileTitle{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}
+@media(max-width:850px){dialog:has(.viewer){width:100%}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><aside id="side"></aside><main><article id="app"></article></main><div id="toast" role="status" hidden></div><dialog id="modal"></dialog>
 <script>
@@ -359,7 +373,7 @@ async function api(op='list',fields={}){
   const errors={
    413:'Лимит Telegram — 49 МБ|Telegram limit is 49 MB|Telegram 上限为 49 MB',
    404:'Файл не найден. Обновите список.|File missing. Refresh the list.|文件不存在，请刷新列表。',
-   502:'Telegram не принял архив. Проверьте /start и соединение.|Telegram delivery failed. Check /start and connectivity.|发送失败，请检查 /start 和网络。',
+   502:'Telegram не принял файл. Проверьте /start и соединение.|Telegram delivery failed. Check /start and connectivity.|发送失败，请检查 /start 和网络。',
    507:'Проверьте свободное место и права на папку копий.|Check free space and backup folder permissions.|请检查可用空间和备份目录权限。'
   }
   if(response.status===422&&['import','verify','extract','backup'].includes(op)){
@@ -371,7 +385,7 @@ async function api(op='list',fields={}){
   }
   throw Error(response.status)
  }
- if(['ticket','inspect','history'].includes(op)||op.startsWith('menu_'))return response.json()
+ if(['ticket','inspect','history','chat_file'].includes(op)||op.startsWith('menu_'))return response.json()
  if(op==='file'||op==='qr'||op==='export')return response.blob()
  state=await response.json()
  owner=state.role==='owner'
@@ -393,7 +407,15 @@ function notice(message){
  clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>box.hidden=true,2600)
 }
+let disposePdf
 function releasePreview(){
+ disposePdf?.()
+ disposePdf=null
+ for(const media of modal.querySelectorAll('audio,video')){
+  media.pause()
+  media.removeAttribute('src')
+  media.load()
+ }
  if(previewUrl)URL.revokeObjectURL(previewUrl)
  previewUrl=null
 }
@@ -572,17 +594,16 @@ async function read(id){
  const tags=n.tags.map(tag=>'#'+safe(tag)).join('  ')
  const qrBody=n.body&&new TextEncoder().encode(n.body).length<=2000
  const qrFile=n.size&&n.size<=2000&&/\.(conf|wg|txt|ovpn|ini|json|yaml)$/i.test(n.filename)
- const image=noteIcon(n)==='Image'
- const textFile=n.size<=300000&&/\.(conf|wg|txt|ovpn|ini|json|ya?ml|md|log|sh|csv|xml)$/i.test(n.filename)
  popup(n.title,`
  <div class="byline">${icon(noteIcon(n))}${safe(n.category)} · ${scopeOf(n)}</div>
  ${tags?`<p class="muted">${tags}</p>`:''}
  ${n.body?`<div class="bodyText">${richText(n.body)}</div>
  <div class="bar"><button onclick="copyValue(get(${id}).body)">${icon('Copy')}${t(copyText)}</button>
  ${qrBody?`<button onclick="preview(${id},'body')">${icon('QrCode')}QR</button>`:''}</div>`:''}
- ${n.filename?`<div class="attachment"><button onclick="download(${id})">${icon('Download')}<span>${safe(n.filename)} <small> · ${sizeLabel(n.size)}</small></span></button>
- <div class="bar">${image||textFile?`<button onclick="preview(${id},'preview')">${icon('Eye')}${t('Просмотр|Preview|预览')}</button>`:''}
- ${qrFile?`<button onclick="preview(${id},'file')">${icon('QrCode')}QR</button>`:''}</div></div>`:''}
+ ${n.filename?`<div class="attachment"><button class="fileTitle" onclick="viewFile(${id})">${icon(noteIcon(n))}<span>${safe(n.filename)} <small> · ${sizeLabel(n.size)}</small></span></button>
+ <div class="bar"><button onclick="viewFile(${id})">${icon('Eye')}${t('Просмотр|Preview|预览')}</button>
+ ${qrFile?`<button onclick="preview(${id},'file')">${icon('QrCode')}QR</button>`:''}</div>
+ ${attachmentButtons(n)}</div>`:''}
  <div id="previewBox"></div>
  <div class="bar actions">
  ${n.edit?`<button onclick="createNote(${id})">${icon('Pencil')}${t('Изменить|Edit|编辑')}</button>`:''}
@@ -591,31 +612,170 @@ async function read(id){
  ${n.edit?`<button class="danger" onclick="removeItem(${id})">${icon('Trash2')}${t('Удалить|Delete|删除')}</button>`:''}
  </div>`)
 }
+const inChat='В чат|Send to chat|发送到聊天'
+function attachmentButtons(n){
+ return `<div class="bar"><button onclick="download(${n.id})">${icon('Download')}${t(downloadLabel)}</button>
+ <button onclick="sendToChat(${n.id},this)">${icon('Send')}${t(inChat)}</button></div>`
+}
+async function sendToChat(id,button){
+ if(!confirm(t('Отправить файл в ваш личный чат с ботом?|Send the file to your private bot chat?|将文件发送到与机器人的私聊？')))return
+ button.disabled=true
+ try{
+  await api('chat_file',versionOf(get(id)))
+  button.textContent=t('Отправлено ✓|Sent ✓|已发送 ✓')
+ }finally{button.disabled=false}
+}
+function previewButton(root,title,click){
+ const button=document.createElement('button')
+ button.textContent=title
+ button.onclick=click
+ root.append(button)
+ return button
+}
+function pageControls(root,total,show){
+ let page=1
+ const prev=previewButton(root,'‹',()=>move(-1))
+ const label=document.createElement('small')
+ root.append(label)
+ const next=previewButton(root,'›',()=>move(1))
+ function move(delta){
+  page+=delta
+  label.textContent=page+' / '+total
+  prev.disabled=page<=1
+  next.disabled=page>=total
+  show(page)
+ }
+ move(0)
+}
+function zoomControls(root,render){
+ let zoom=1
+ const adjust=step=>{
+  zoom=Math.max(.5,Math.min(3,zoom+step))
+  reset.textContent=Math.round(zoom*100)+'%'
+  render(zoom)
+ }
+ previewButton(root,'−',()=>adjust(-.25))
+ const reset=previewButton(root,'100%',()=>adjust(1-zoom))
+ previewButton(root,'+',()=>adjust(.25))
+}
+async function previewText(blob,tools,stage){
+ const data=await blob.arrayBuffer()
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(data)
+ if(text.includes('\0'))throw Error('binary')
+ const code=document.createElement('pre')
+ stage.append(code)
+ const chunk=32000
+ if(text.length>chunk){
+  const blocks=[]
+  for(let offset=0;offset<text.length;){
+   let end=offset+chunk
+   if(/[\uD800-\uDBFF]/.test(text[end-1]))end--
+   blocks.push(text.slice(offset,end))
+   offset=end
+  }
+  pageControls(tools,blocks.length,page=>{
+   code.textContent=blocks[page-1]
+   stage.scrollTop=0
+  })
+ }else code.textContent=text
+ previewButton(tools,t(copyText),async e=>{
+  await copyValue(text)
+  e.target.textContent=t('Готово|Done|完成')
+ })
+ previewButton(tools,t('Перенос|Wrap|换行'),()=>code.classList.toggle('nowrap'))
+}
+async function previewPdf(blob,tools,stage,fail){
+ const pdfjs=await import('/pdfjs/pdf.min.mjs')
+ pdfjs.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.min.mjs'
+ const data=await blob.arrayBuffer()
+ if(!stage.isConnected)return
+ const task=pdfjs.getDocument({data,isEvalSupported:false,useSystemFonts:true,maxImageSize:16000000})
+ disposePdf=()=>task.destroy().catch(()=>{})
+ const doc=await task.promise
+ if(!stage.isConnected)return
+ let scale=1,current=1,request=0,rendering
+ async function render(number){
+  const serial=++request
+  current=number
+  rendering?.cancel()
+  try{
+   const page=await doc.getPage(current)
+   if(serial!==request||!stage.isConnected)return
+   const natural=page.getViewport({scale:1})
+   const width=Math.max(280,stage.clientWidth-4)*scale
+   const pixelScale=Math.min(width*Math.min(devicePixelRatio,2)/natural.width,3000/Math.max(natural.width,natural.height))
+   const viewport=page.getViewport({scale:pixelScale})
+   const canvas=document.createElement('canvas')
+   canvas.width=viewport.width
+   canvas.height=viewport.height
+   canvas.style.width=width+'px'
+   rendering=page.render({canvasContext:canvas.getContext('2d'),viewport})
+   await rendering.promise
+   if(serial!==request||!stage.isConnected)return
+   stage.replaceChildren(canvas)
+   stage.scrollTop=0
+   page.cleanup()
+  }catch(error){
+   if(serial===request&&stage.isConnected)fail()
+  }
+ }
+ pageControls(tools,doc.numPages,render)
+ zoomControls(tools,zoom=>{scale=zoom;render(current)})
+}
+async function viewFile(id){
+ const n=get(id)
+ if(!n?.filename)return
+ popup(n.filename,`<div class="viewer">
+  <button class="muted" onclick="read(${id})">‹ ${safe(n.title)}</button>
+  <div class="viewerTools"></div><div class="stage">${t('Загрузка…|Loading…|加载中…')}</div>
+  ${attachmentButtons(n)}</div>`)
+ const stage=modal.querySelector('.stage')
+ const tools=modal.querySelector('.viewerTools')
+ function fail(){
+  tools.replaceChildren()
+  stage.textContent=t('Просмотр недоступен. Скачайте оригинал или получите его в чате.|Preview unavailable. Download the original or get it in chat.|无法预览，请下载原文件或发送到聊天。')
+ }
+ try{
+  const blob=await api('file',versionOf(n))
+  if(!stage.isConnected)return
+  const ext=n.filename.split('.').pop().toLowerCase()
+  if(ext==='pdf')return await previewPdf(blob,tools,stage,fail)
+  const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',avif:'image/avif',
+   mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',aac:'audio/aac',
+   mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm'}
+  stage.replaceChildren()
+  if(!Object.hasOwn(types,ext))return await previewText(blob,tools,stage)
+  const type=types[ext]
+  const image=type.startsWith('image/')
+  const media=document.createElement(image?'img':type.split('/')[0])
+  media.onerror=fail
+  if(image){
+   media.alt=n.filename
+   zoomControls(tools,z=>media.style.width=z*100+'%')
+  }else{
+   media.controls=true
+   media.playsInline=true
+   media.preload='metadata'
+  }
+  previewUrl=URL.createObjectURL(blob.slice(0,blob.size,type))
+  media.src=previewUrl
+  stage.append(media)
+ }catch{if(stage.isConnected)fail()}
+}
 async function preview(id,mode){
  const n=get(id)
  const box=modal.querySelector('#previewBox')
  box.textContent=t('Загрузка…|Loading…|加载中…')
- const file=mode==='preview'
- const blob=await api(file?'file':'qr',{...versionOf(n),value:mode})
+ const blob=await api('qr',{...versionOf(n),value:mode})
  if(!box.isConnected)return
  releasePreview()
- const image=file&&noteIcon(n)==='Image'
  box.innerHTML='<button class="muted">'+t('Скрыть|Hide|隐藏')+'</button>'
  box.firstChild.onclick=()=>{releasePreview();box.replaceChildren()}
- if(file&&!image){
-  const code=document.createElement('pre')
-  code.textContent=await blob.text()
-  const copy=document.createElement('button')
-  copy.textContent=t(copyText)
-  copy.onclick=()=>copyValue(code.textContent)
-  box.append(code,copy)
- }else{
-  const img=new Image()
-  previewUrl=URL.createObjectURL(blob)
-  img.src=previewUrl
-  img.alt=file?n.filename:'QR'
-  box.append(img)
- }
+ const img=new Image()
+ previewUrl=URL.createObjectURL(blob)
+ img.src=previewUrl
+ img.alt='QR'
+ box.append(img)
  box.scrollIntoView({block:'nearest'})
 }
 async function versions(id){
@@ -920,6 +1080,7 @@ const sections={
  backups:'Резервные копии|Backups|备份'
 }
 const actions={
+ chat_file:'Файл отправлен в чат|File sent to chat|文件已发送至聊天',
  import:'Импорт архива|Imported backup|导入备份',verify:'Архив проверен|Backup verified|备份已验证',extract:'Запись из архива|Recovered item|已恢复条目',
  protect:'Защита копии|Protected backup|保护备份',unprotect:'Снятие защиты|Unprotected backup|取消保护',
  deliver:'Архив отправлен|Backup sent|备份已发送',policy:'Изменено расписание|Schedule changed|计划已更新',
@@ -1167,7 +1328,7 @@ async function copyInvite(button){
 function showEvents(){
  const titles=new Map(state.notes.map(n=>[n.id,n.title]))
  for(const [id,,title] of state.trash)titles.set(id,title)
- const materials=['extract','tag','move','hide','qr','revert','add','edit','pin','unpin','delete','purge','file','restore']
+ const materials=['chat_file','extract','tag','move','hide','qr','revert','add','edit','pin','unpin','delete','purge','file','restore']
  content.innerHTML+=`<div class="filters"><input type="search" id="eventSearch" placeholder="${t('Фильтр журнала|Search log|搜索日志')}">
  <button class="square" id="exportLog" aria-label="CSV">${icon('Download')}</button></div><div id="eventsList"></div>`
  const records=state.events.map(([stamp,uid,action,detail])=>{
@@ -1360,6 +1521,7 @@ api().then(()=>{
  if(owner&&params.has('admin'))return go(3,-1,params.get('admin'))
  go(0)
  const id=Number(params.get('note'))
+ if(params.get('preview')==='1'&&get(id)?.filename)return viewFile(id)
  if(get(id))read(id)
 })
 </script>

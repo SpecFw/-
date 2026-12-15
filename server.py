@@ -622,7 +622,47 @@ def prepare_archive(a):
         raise HTTPException(507 if isinstance(error,OSError) else 422)
 
 
+def attachment(uid,action):
+    with database() as db:
+        require(role(db,uid) in ('owner','editor','reader'))
+        row=db.execute('SELECT data,file FROM notes n WHERE n.id=:id AND '+VISIBLE,
+                       dict(id=action.id,uid=uid,owner=uid==OWNER)).fetchone()
+        require(row and row[1] is not None)
+        if action.revision and action.revision!=hashlib.sha256(row[0]).hexdigest():
+            raise HTTPException(409)
+        name=json.loads(unseal(row[0]))['filename']
+        if action.op=='file':
+            audit(db,uid,'file',action.id)
+        return name,unseal(row[1])
+
+
+def send_attachment(uid, action):
+    if not action.revision:
+        raise HTTPException(409)
+    name,data=attachment(uid,action)
+    filename = ''.join(c if c.isprintable() and c not in '/\\' else '_' for c in name)
+    try:
+        response = httpx.post(f'https://api.telegram.org/bot{TOKEN}/sendDocument',
+            data={'chat_id':uid,'protect_content':'true','disable_content_type_detection':'true'},
+            files={'document':(filename,data,'application/octet-stream')},timeout=45)
+        if not response.is_success or not response.json().get('ok'):
+            raise HTTPException(502)
+    except (httpx.HTTPError,ValueError):
+        raise HTTPException(502)
+    with database() as db:
+        audit(db,uid,'chat_file',action.id)
+    return {'ok':True}
+
+
 def execute(uid, a):
+    if a.op=='file':
+        name,data=attachment(uid,a)
+        return Response(data,media_type='application/octet-stream',
+                        headers={'Content-Disposition':"attachment; filename*=UTF-8''"+quote(name,safe=''),
+                                 'Access-Control-Allow-Origin':'https://web.telegram.org',
+                                 'Cache-Control':'private, no-store'})
+    if a.op=='chat_file':
+        return send_attachment(uid,a)
     if a.op in ('menu_get','menu_save','menu_reset'):
         return edit_menu(uid,a)
     link = None
@@ -698,7 +738,7 @@ def execute(uid, a):
             if a.value=='blocked':
                 db.execute('DELETE FROM grants WHERE uid=?',(a.id,))
             audit(db,uid,a.value,a.id)
-        elif a.op in ('star','unstar','file','delete','edit','pin','unpin','history','revert','qr','ticket','inspect'):
+        elif a.op in ('star','unstar','delete','edit','pin','unpin','history','revert','qr','ticket','inspect'):
             row = db.execute('SELECT author,private,data FROM notes n WHERE n.id=:id AND '+VISIBLE,
                              dict(id=a.id,uid=uid,owner=owner)).fetchone()
             require(row)
@@ -719,15 +759,6 @@ def execute(uid, a):
                 return [dict(version=vid,stamp=stamp,**json.loads(unseal(data)))
                         for vid,stamp,data in db.execute(
                             'SELECT id,stamp,data FROM versions WHERE nid=? ORDER BY id DESC',(a.id,))]
-            if a.op == 'file':
-                blob = db.execute('SELECT file FROM notes WHERE id=?',(a.id,)).fetchone()[0]
-                require(blob is not None)
-                audit(db,uid,'file',a.id)
-                filename = quote(json.loads(unseal(row[2]))['filename'],safe='')
-                return Response(unseal(blob),media_type='application/octet-stream',
-                                headers={'Content-Disposition':"attachment; filename*=UTF-8''"+filename,
-                                         'Access-Control-Allow-Origin':'https://web.telegram.org',
-                                         'Cache-Control':'private, no-store'})
             if a.op=='revert':
                 require(owner)
                 revert(db,a)
@@ -771,6 +802,13 @@ def download(token: str):
         raise HTTPException(404)
     require(kind=='download' and time.time()<expiry)
     return execute(uid, Action(op='file',id=nid,revision=revision))
+
+
+@app.get('/pdfjs/{name}')
+def pdfjs(name: str):
+    if name not in ('pdf.min.mjs','pdf.worker.min.mjs','LICENSE'):
+        raise HTTPException(404)
+    return FileResponse('pdfjs/'+name,media_type='text/plain' if name=='LICENSE' else 'text/javascript')
 
 
 @app.get('/')
