@@ -108,6 +108,26 @@ canvas{mask-image:linear-gradient(90deg,transparent 43%,black 100%)}
 label select,label input{margin-top:8px}
 .search input{margin-top:0}
 button:disabled{opacity:.5}
+.desk{display:grid;grid-template-columns: minmax(0,1.1fr) minmax(300px,1fr);gap:28px;align-items:start}
+.desk input[type=checkbox]{width:18px;height:18px;accent-color:white;flex:none;margin:0}
+.desk input[type=file]{font-size:13px;margin-bottom:12px}
+.desk textarea{margin:8px 0}
+.checks{margin-top:22px;display:grid;gap:14px}
+.checks label,.language{display:flex;align-items:center;gap:10px}
+.language{margin-bottom:20px}
+.language button,.controls button{padding:9px 14px}
+.controls>div{margin-bottom:14px}
+.controls .flex{margin-top:6px;gap:6px}
+.sample{position:sticky;top:24px;padding:18px;border:1px solid #38383c;background:#19191c;border-radius:20px}
+.bubble{margin-top:14px;border-radius:15px 15px 6px 6px;background:#303035;overflow:hidden}
+.bubble img{width:100%;max-height:300px;object-fit:contain}
+.greeting{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.keypad{margin-bottom:22px}
+.keypad div{display:flex;gap:5px;margin-top:5px}
+.keypad span{flex:1;background:#ffffff16;padding:12px 4px;font-size:14px;text-align:center;border-radius:8px;overflow-wrap:anywhere}
+#status{margin:8px 0 0;font-size:13px}
+#clearCover[hidden]{display:none}
+@media(max-width:980px){.desk{grid-template-columns:minmax(0,1fr)}.sample{position:static}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><aside id="side"></aside><main><article id="app"></article></main><dialog id="modal"></dialog>
 <script>
@@ -156,15 +176,20 @@ async function api(op='list',fields={}){
    side.replaceChildren()
    app.textContent=t('Проверьте доступ и откройте базу заново через бота.|Check access and reopen from the bot.|请检查权限并从机器人重新打开。')
   }
+  if(response.status===409){
+   alert(t('Меню изменилось. Откройте редактор заново.|Menu changed. Reopen the editor.|菜单已更改，请重新打开编辑器。'))
+   throw Error('conflict')
+  }
   throw Error(response.status)
  }
+ if(op.startsWith('menu_'))return response.json()
  if(op==='file'||op==='export')return response.blob()
  state=await response.json()
  owner=state.role==='owner'
  write=owner||state.role==='editor'
  cats=[...new Set(state.notes.map(n=>n.category))]
 }
-window.onunhandledrejection=()=>alert(t('Ошибка операции. Проверьте доступ, размер файла и соединение.|Operation failed. Check access, file size and connection.|操作失败。请检查权限、文件大小和网络。'))
+window.onunhandledrejection=e=>e.reason?.message!=='conflict'&&alert(t('Ошибка операции. Проверьте доступ, размер файла и соединение.|Operation failed. Check access, file size and connection.|操作失败。请检查权限、文件大小和网络。'))
 function displayItems(query){
  const home=page===0&&!query
  const matches=state.notes.filter(n=>(page!==2||n.star)&&(category<0||n.category===cats[category])&&
@@ -244,6 +269,206 @@ function createNote(id){
   }finally{save.disabled=false}
  }
 }
+const designTitle='Редактор бота|Bot editor|机器人编辑器'
+const audience={
+ members:'Все участники|All members|所有成员',owner:labels.owner,reader:labels.reader,editor:labels.editor,
+ guest:'Гости|Guests|访客',pending:'Ожидают одобрения|Pending approval|等待审核',
+ default:'Стандартное меню|Default menu|默认菜单'
+}
+const functionsByKey={
+ web:'Mini App',list:pages[1],search:'Поиск|Search|搜索',profile:'Профиль|Profile|个人资料',
+ stars:pages[2],pins:'Закреплённое|Pinned|置顶',add,admin:pages[3],request:'Заявка|Request|申请'
+}
+async function designEditor(initial='members'){
+ const root=document.createElement('div')
+ content.replaceChildren(root)
+ const people=state.users.filter(u=>['reader','editor'].includes(u[2]))
+ const names=Object.fromEntries(Object.entries(audience).map(([key,v])=>[key,t(v)]))
+ delete names.default
+ for(const [id,name] of people)names['user:'+id]=name+' · '+id
+ root.innerHTML=`<div class="toolbar"><button class="muted" id="leaveDesign">‹ ${t(pages[3])}</button></div>
+ <label>${t('Кому показывать|Audience|显示对象')}<select id="target"></select></label>
+ <div id="studio"></div>`
+ const target=root.querySelector('#target')
+ for(const [value,title] of Object.entries(names))target.add(new Option(title,value))
+ target.value=initial
+ const studio=root.querySelector('#studio')
+ let scope=initial,locale=lang,draft,revision,dirty=false
+ const discard=()=>!dirty||confirm(t('Отменить несохранённые изменения?|Discard unsaved changes?|放弃未保存的更改？'))
+ root.querySelector('#leaveDesign').onclick=()=>{if(discard())loadAdmin()}
+ target.onchange=()=>{
+  if(!discard()){target.value=scope;return}
+  scope=target.value
+  request('menu_get')
+ }
+ async function request(op){
+  target.disabled=true
+  studio.inert=true
+  try{
+   const result=await api(op,{value:scope,revision,menu:op==='menu_save'?draft:undefined})
+   draft=result.menu
+   revision=result.revision
+   dirty=false
+   display(result.source)
+   if(op!=='menu_get')studio.querySelector('#status').textContent=t('Готово. Откройте /start|Done. Open /start|已完成，请打开 /start')
+  }finally{
+   target.disabled=false
+   studio.inert=false
+  }
+ }
+ function display(source){
+  const guest=['guest','pending'].includes(scope)
+  const isOwner=scope==='owner'||scope==='members'
+  const own=scope===source
+  const origin=names[source]||t(audience.default)
+  studio.innerHTML=`<p class="muted">${own?t('Свои настройки|Custom settings|自定义设置'):t('Используется|Using|当前使用')+' · '+safe(origin)}</p>
+  <div class="desk"><div>
+   <div class="language"></div>
+   <label>${t('Приветствие|Greeting|欢迎语')}<textarea rows="4" maxlength="600"></textarea></label>
+   <small>{name} — ${t('имя|name|名字')}　 {id} — Telegram ID</small>
+   <h2>${t('Обложка|Cover|封面')}</h2>
+   <input type="file" accept="image/jpeg,image/png,image/webp">
+   <button id="clearCover" class="muted">${t('Убрать обложку|Remove cover|移除封面')}</button>
+   <div class="checks">
+   ${guest?'':`<label><input type="checkbox" id="stats">${t('Количество материалов|Item count|材料数量')}</label>
+   <label><input type="checkbox" id="double">${t('Две кнопки в ряд|Two buttons per row|每行两个按钮')}</label>`}
+   <label><input type="checkbox" id="silent">${t('Отправлять без звука|Send silently|静音发送')}</label>
+   </div>
+   <div class="controls"></div>
+  </div>
+  <div class="sample"><small>${t('Предпросмотр|Preview|预览')} · Telegram</small>
+   <div class="bubble"><img alt=""><div class="greeting"></div></div><div class="keypad"></div>
+   <div class="flex"><button id="publish" class="primary">${t('Сохранить|Save|保存')}</button>
+   <button id="reset" class="muted">${t('Сбросить|Reset|重置')}</button></div>
+   <p id="status" role="status"></p>
+  </div></div>`
+  const el=selector=>studio.querySelector(selector)
+  const greeting=el('textarea')
+  const cover=el('input[type=file]')
+  const buttons=draft.buttons
+  const allowed=b=>isOwner||!['admin','add'].includes(b.action)
+  const solo=b=>['web','admin','add','request'].includes(b.action)
+  function preview(){
+   const img=el('img')
+   img.hidden=!draft.cover
+   if(draft.cover&&!img.src.endsWith(draft.cover))img.src='data:image/jpeg;base64,'+draft.cover
+   el('#clearCover').hidden=!draft.cover
+   const user=people.find(u=>'user:'+u[0]===scope)
+   const name=user?.[1].split(' @')[0]||tg?.initDataUnsafe?.user?.first_name||'Alex'
+   let text=draft.welcome[locale].replaceAll('{name}',()=>name).replaceAll('{id}',String(user?.[0]||tg?.initDataUnsafe?.user?.id||123456))
+   if(!guest&&draft.stats){
+    const count=state.notes.filter(n=>scope==='owner'||!n.private).length
+    text+='\n'+count+' '+['материалов','items','条目'][locale]
+   }
+   el('.greeting').textContent=text
+   const keypad=el('.keypad')
+   keypad.replaceChildren()
+   let line
+   for(const b of buttons.filter(b=>b.visible&&allowed(b))){
+    if(!line||solo(b)||line.childElementCount===draft.columns){
+     line=document.createElement('div')
+     keypad.append(line)
+    }
+    const label=document.createElement('span')
+    label.textContent=b.labels[locale]
+    line.append(label)
+    if(solo(b))line=null
+   }
+   el('#publish').disabled=!dirty
+   el('#reset').disabled=!own&&!dirty
+  }
+  function change(){
+   dirty=true
+   el('#status').textContent=''
+   preview()
+  }
+  function controls(){
+   greeting.value=draft.welcome[locale]
+   el('.language').replaceChildren()
+   ;['RU','EN','中文'].forEach((label,i)=>{
+    const choice=document.createElement('button')
+    choice.textContent=label
+    if(i===locale)choice.className='active'
+    choice.onclick=()=>{locale=i;controls()}
+    el('.language').append(choice)
+   })
+   const list=el('.controls')
+   list.innerHTML=buttons.length?'<h2>'+t('Кнопки|Buttons|按钮')+'</h2>':''
+   const shown=buttons.filter(allowed)
+   shown.forEach((b,index)=>{
+    const item=document.createElement('div')
+    item.innerHTML=`<small>${t(functionsByKey[b.action])}</small><div class="flex"><input type="checkbox" aria-label="${t('Видимость|Visible|显示')}"><input maxlength="48"><button>↑</button><button>↓</button></div>`
+    const [visible,label]=item.querySelectorAll('input')
+    visible.checked=b.visible
+    visible.disabled=['admin','web','request'].includes(b.action)
+    visible.onchange=()=>{b.visible=visible.checked;change()}
+    label.value=b.labels[locale]
+    label.oninput=()=>{b.labels[locale]=label.value;change()}
+    item.querySelectorAll('button').forEach((button,j)=>{
+     const other=shown[index+(j?1:-1)]
+     button.disabled=!other
+     button.onclick=()=>{
+      const i=buttons.indexOf(b),k=buttons.indexOf(other)
+      buttons[i]=other
+      buttons[k]=b
+      controls()
+      change()
+     }
+    })
+    list.append(item)
+   })
+   preview()
+  }
+  greeting.oninput=()=>{draft.welcome[locale]=greeting.value;change()}
+  for(const key of ['stats','silent','double']){
+   const check=el('#'+key)
+   if(!check)continue
+   check.checked=key==='double'?draft.columns===2:draft[key]
+   check.onchange=()=>{
+    if(key==='double')draft.columns=check.checked?2:1
+    else draft[key]=check.checked
+    change()
+   }
+  }
+  el('#clearCover').onclick=()=>{draft.cover='';cover.value='';change()}
+  cover.onchange=async()=>{
+   const file=cover.files[0]
+   if(!file)return
+   studio.inert=true
+   target.disabled=true
+   try{
+    if(file.size>10000000)throw Error()
+    const img=await createImageBitmap(file)
+    const scale=Math.min(1,1440/Math.max(img.width,img.height))
+    const canvas=document.createElement('canvas')
+    canvas.width=Math.round(img.width*scale)
+    canvas.height=Math.round(img.height*scale)
+    if(Math.min(canvas.width,canvas.height)<Math.max(canvas.width,canvas.height)/10)throw Error()
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+    img.close()
+    const data=canvas.toDataURL('image/jpeg',.84).split(',')[1]
+    if(data.length>2800000)throw Error()
+    draft.cover=data
+    change()
+   }catch{
+    cover.value=''
+    alert(t('Выберите JPG, PNG или WebP до 10 МБ с пропорциями до 10:1.|Choose JPG, PNG or WebP up to 10 MB and 10:1.|请选择 10 MB 以内、比例不超过 10:1 的图片。'))
+   }finally{studio.inert=false;target.disabled=false}
+  }
+  el('#publish').onclick=()=>{
+   if([draft.welcome,...buttons.map(b=>b.labels)].flat().some(text=>!text.trim())){
+    alert(t('Заполните тексты на всех языках.|Fill out all languages.|请填写所有语言。'))
+    return
+   }
+   request('menu_save')
+  }
+  el('#reset').onclick=()=>{
+   if(confirm(t('Вернуть унаследованное меню?|Restore inherited menu?|恢复默认菜单？')))request('menu_reset')
+  }
+  controls()
+ }
+ await request('menu_get')
+}
 const sections={
  invites:'Приглашения|Invitations|邀请',
  events:'Журнал действий|Activity log|操作日志',
@@ -251,6 +476,7 @@ const sections={
  backups:'Резервные копии|Backups|备份'
 }
 const actions={
+ menu_save:'Меню изменено|Menu updated|菜单已更新',menu_reset:'Меню сброшено|Menu reset|菜单已重置',
  ...labels,request:'Заявка на доступ|Access requested|申请访问',
  join:'Вход по приглашению|Invite accepted|通过邀请加入',
  invite:'Создана ссылка|Invite created|创建邀请',revoke:'Ссылка отозвана|Invite revoked|邀请已撤销',
@@ -269,6 +495,12 @@ async function loadAdmin(section){
  if(page===3)admin(section)
 }
 function admin(section){
+ if(section==='design'){
+  app.querySelector('h1').textContent=t(designTitle)
+  designEditor()
+  window.scrollTo(0,0)
+  return
+ }
  const tools=Object.keys(sections)
  const top='<button class="muted" onclick="admin()">‹ '+t(pages[3])+'</button>'
  if(tools.includes(section)){
@@ -284,7 +516,7 @@ function admin(section){
  app.querySelector('h1').textContent=t(pages[3])
  const icons=['ArrowUpRight','FileText','FolderOpen','Server']
  const counts=[state.invites.length,state.events.length,state.trash.length,state.backups.length]
- content.innerHTML='<div class="grid dashboard">'+tools.map((key,i)=>
+ content.innerHTML=`<button class="primary" style="margin-top:22px" onclick="admin('design')">${icon('Settings')}${t(designTitle)}</button><div class="grid dashboard">`+tools.map((key,i)=>
   `<button class="tile" onclick="admin('${key}')"><span>${icon(icons[i])}<small>${counts[i]}</small></span><b>${t(sections[key])}</b></button>`
  ).join('')+'</div><h2>'+t('Доступ|Access|访问权限')+'</h2>'+
  rows(state.users.map(([id,name,role])=>{

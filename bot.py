@@ -1,9 +1,10 @@
 import os
 import time
 import base64
+import json
 
 import httpx
-from server import TOKEN, OWNER, Action, execute, database, role, redeem, audit
+from server import TOKEN, OWNER, Action, execute, database, role, redeem, audit, menu_for
 
 client = httpx.Client(timeout=45)
 url = 'https://' + os.environ['DOMAIN']
@@ -17,7 +18,7 @@ def telegram(method, **payload):
     return result['result']
 
 
-def send(uid, text, *rows):
+def send(uid, text, *rows, cover="", silent=False):
     keyboard = []
     for row in rows:
         buttons = []
@@ -25,8 +26,47 @@ def send(uid, text, *rows):
             target = dict(web_app=dict(url=url+action[3:])) if action.startswith('web') else dict(callback_data=action)
             buttons.append(dict(text=label,**target))
         keyboard.append(buttons)
-    telegram('sendMessage',chat_id=uid,text=text,reply_markup=dict(inline_keyboard=keyboard),
+    markup = dict(inline_keyboard=keyboard)
+    if cover:
+        response = client.post(f'https://api.telegram.org/bot{TOKEN}/sendPhoto',
+            data=dict(chat_id=uid,caption=text,reply_markup=json.dumps(markup),
+                      protect_content='true',disable_notification=str(silent).lower()),
+            files={'photo':('cover.jpg',base64.b64decode(cover),'image/jpeg')})
+        if response.json().get('ok'):
+            return
+    telegram('sendMessage',chat_id=uid,text=text,reply_markup=markup,disable_notification=silent,
              link_preview_options={'is_disabled':True},protect_content=True)
+
+
+def send_menu(uid, user, lang, access, notes):
+    current, menu = menu_for(uid)
+    if current!=access or not menu:
+        return
+    text = menu.welcome[lang].replace('{name}',user['first_name']).replace('{id}',str(uid))
+    if access not in ('guest','pending') and menu.stats:
+        text += f'\n{len(notes)} ' + ('материалов','items','条目')[lang]
+    rows = []
+    pair = []
+    for button in menu.buttons:
+        action = button.action
+        if not button.visible or (action in ('admin','add') and uid!=OWNER):
+            continue
+        if action=='pins' and not any(n['pinned'] for n in notes):
+            continue
+        label = button.labels[lang]
+        if action in ('web','admin','add','request'):
+            if pair:
+                rows.append(pair)
+                pair = []
+            rows.append([(label,action)])
+        else:
+            pair.append((label,action))
+            if len(pair)==menu.columns:
+                rows.append(pair)
+                pair = []
+    if pair:
+        rows.append(pair)
+    send(uid,text[:1024],*rows,cover=menu.cover,silent=menu.silent)
 
 
 def handle(update):
@@ -65,12 +105,10 @@ def handle(update):
     if access=='guest' and action=='request':
         send(OWNER,f'Заявка · {name}\nID {uid}',[('Заявки / Requests / 申请','admin')])
         access='pending'
-    if access=='guest':
-        return send(uid,tr('Закрытая база','Private library','私人知识库'),
-                    [(tr('Запросить доступ','Request access','申请访问'),'request')])
-    if access in ('pending','blocked'):
-        return send(uid,tr('Заявка на рассмотрении','Pending review','等待审核') if access=='pending'
-                    else tr('Доступ закрыт','Access denied','禁止访问'))
+    if access in ('guest','pending'):
+        return send_menu(uid,user,lang,access,[])
+    if access=='blocked':
+        return send(uid,tr('Доступ закрыт','Access denied','禁止访问'))
     state = execute(uid,Action())
     notes = state['notes']
     if uid==OWNER:
@@ -79,8 +117,9 @@ def handle(update):
         if action=='admin':
             rows = [[(f'{name[:24]} · {i}',f'user:{i}')] for i,name,r in state['users'] if r=='pending']
             admin = [(tr('Управление ↗','Manage ↗','管理 ↗'),'web?admin=1')]
+            design = [(tr('Редактор бота ↗','Bot editor ↗','机器人编辑器 ↗'),'web?admin=design')]
             invitations = [(tr('Приглашения ↗','Invitations ↗','邀请 ↗'),'web?admin=invites')]
-            return send(uid,tr('Заявки','Requests','申请')+f' · {len(rows)}',*rows[:15],invitations,admin,back)
+            return send(uid,tr('Заявки','Requests','申请')+f' · {len(rows)}',*rows[:15],design,invitations,admin,back)
         if action.startswith('user:'):
             target = int(action.split(':')[1])
             return send(uid,f'ID {target}',[(tr('Читатель','Reader','读者'),f'approve:{target}'),
@@ -133,14 +172,9 @@ def handle(update):
                 (action!='stars' or n['star']) and (action!='pins' or n['pinned'])
                 and q in (n['title']+' '+n['body']).casefold()]
         return send(uid,tr('Материалов','Items','条目')+f' · {len(rows)}',*rows[:10],web,back)
-    rows = [web,[(tr('Каталог','Catalog','目录'),'list'),(tr('Поиск','Search','搜索'),'search')],
-            [(tr('Избранное','Saved','收藏'),'stars'),(tr('Профиль','Profile','个人资料'),'profile')]]
-    if any(n['pinned'] for n in notes):
-        rows.append([(tr('Закреплённое','Pinned','置顶'),'pins')])
-    if uid==OWNER:
-        rows.extend([[(tr('＋ Добавить','＋ Add','＋ 添加'),'add')],[(tr('Админ-панель','Admin','管理'),'admin')]])
-    title = access if action=='profile' else tr('База знаний','Knowledge base','知识库')
-    send(uid,f'?  ·  {title}\n{len(notes)} '+tr('материалов','items','条目'),*rows)
+    if action=='profile':
+        return send(uid,f'?  ·  {access}\nID {uid}',web,back)
+    send_menu(uid,user,lang,access,notes)
 
 
 if __name__=='__main__':

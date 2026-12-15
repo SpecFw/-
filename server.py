@@ -176,7 +176,124 @@ def role(db, uid):
     return row[0] if row else 'guest'
 
 
+# Each saved variant is an independent snapshot. Guest menus never inherit member content.
+MENU_LABELS = {
+    'web': ['Открыть базу ↗','Open library ↗','打开知识库 ↗'],
+    'list': ['Каталог','Catalog','目录'],
+    'search': ['Поиск','Search','搜索'],
+    'stars': ['Избранное','Saved','收藏'],
+    'profile': ['Профиль','Profile','个人资料'],
+    'pins': ['Закреплённое','Pinned','置顶'],
+    'add': ['＋ Добавить','＋ Add','＋ 添加'],
+    'admin': ['Админ-панель','Admin','管理'],
+    'request': ['Запросить доступ','Request access','申请访问']
+}
+WELCOME = {
+    'members': ['?  ·  База знаний','?  ·  Knowledge base','?  ·  知识库'],
+    'guest': ['Закрытая база','Private library','私人知识库'],
+    'pending': ['Заявка на рассмотрении','Pending review','等待审核']
+}
+
+
+class MenuButton(BaseModel):
+    action: str
+    labels: list[str]
+    visible: bool = True
+
+
+class Menu(BaseModel):
+    welcome: list[str]
+    buttons: list[MenuButton]
+    cover: str = Field('', max_length=2800000)
+    stats: bool = True
+    columns: int = Field(2,ge=1,le=2)
+    silent: bool = False
+
+
+def menu_actions(scope):
+    if scope=='guest':
+        return ['request']
+    if scope=='pending':
+        return []
+    return [key for key in MENU_LABELS if key!='request']
+
+
+def validate_menu(scope, menu):
+    allowed = menu_actions(scope)
+    actions = [item.action for item in menu.buttons]
+    if sorted(actions)!=sorted(allowed):
+        raise HTTPException(422)
+    for field, limit in [(menu.welcome,600)] + [(item.labels,48) for item in menu.buttons]:
+        if len(field)!=3 or any(not text.strip() or len(text)>limit for text in field):
+            raise HTTPException(422)
+    for item in menu.buttons:
+        if item.action in ('admin','web','request') and not item.visible:
+            raise HTTPException(422)
+    if menu.cover:
+        try:
+            image = base64.b64decode(menu.cover,validate=True)
+        except ValueError:
+            raise HTTPException(422)
+        if not image.startswith(b'\xff\xd8\xff') or not image.endswith(b'\xff\xd9'):
+            raise HTTPException(422)
+
+
+def resolve_menu(db, scope):
+    chain = [scope]
+    if scope.startswith('user:'):
+        target = role(db,int(scope[5:]))
+        require(target in ('reader','editor'))
+        chain.append(target)
+    if chain[-1] in ('owner','editor','reader'):
+        chain.append('members')
+    for key in chain:
+        row = db.execute("SELECT value FROM settings WHERE key=?",('menu:'+key,)).fetchone()
+        if row:
+            return Menu.model_validate_json(unseal(row[0])), key
+    buttons = [MenuButton(action=k,labels=MENU_LABELS[k]) for k in menu_actions(scope)]
+    return Menu(welcome=WELCOME[chain[-1]],buttons=buttons), 'default'
+
+
+def menu_for(uid):
+    with database() as db:
+        access = role(db,uid)
+        if access=='blocked':
+            return access, None
+        scope = f'user:{uid}' if access in ('reader','editor') else access
+        return access, resolve_menu(db,scope)[0]
+
+
+def edit_menu(uid, action):
+    require(uid==OWNER)
+    scope = action.value
+    if scope not in ('members','reader','editor','owner','guest','pending'):
+        if not scope.startswith('user:') or not scope[5:].isascii() or not scope[5:].isdigit() or len(scope)>21:
+            raise HTTPException(422)
+    with database() as db:
+        current, source = resolve_menu(db,scope)
+        if action.op in ('menu_save','menu_reset'):
+            if action.revision != menu_revision(current,source):
+                raise HTTPException(409)
+            if action.op=='menu_reset':
+                db.execute('DELETE FROM settings WHERE key=?',('menu:'+scope,))
+            else:
+                if not action.menu:
+                    raise HTTPException(422)
+                validate_menu(scope,action.menu)
+                record = seal(action.menu.model_dump_json().encode())
+                db.execute('INSERT OR REPLACE INTO settings VALUES(?,?)',('menu:'+scope,record))
+            audit(db,uid,action.op,scope)
+            current, source = resolve_menu(db,scope)
+        return dict(menu=current,source=source,revision=menu_revision(current,source))
+
+
+def menu_revision(menu,source):
+    return hashlib.sha256((source+menu.model_dump_json()).encode()).hexdigest()
+
+
 class Action(BaseModel):
+    menu: Menu | None = None
+    revision: str = ''
     op: str = 'list'
     id: int = 0
     title: str = Field('', max_length=100)
@@ -202,6 +319,8 @@ def chunks(file):
 
 
 def execute(uid, a):
+    if a.op in ('menu_get','menu_save','menu_reset'):
+        return edit_menu(uid,a)
     link = None
     if a.op == 'export':
         require(uid==OWNER and backup.PATTERN.fullmatch(a.value))
