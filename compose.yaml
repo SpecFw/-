@@ -1,0 +1,32 @@
+services:
+  api: &base
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BACKUP_DIR: /backups
+    volumes:
+      - data:/data
+      - backups:/backups
+    ports:
+      - "127.0.0.1:18765:8000"
+  bot:
+    <<: *base
+    ports: []
+    command: python bot.py
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Specify DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+volumes:
+  data:
+  backups:
+  certs:
