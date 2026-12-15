@@ -301,6 +301,15 @@ dialog:has(.viewer){width:min(900px,96vw)}
 .viewer .bar{margin-bottom:0}
 .attachment .fileTitle{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}
 @media(max-width:850px){dialog:has(.viewer){width:100%}}
+.viewerTools button[aria-pressed=true]{background:var(--accent);color:var(--inverse)}
+.viewerTools .expandSite{margin-left:auto}
+.stage iframe{display:block;width:100%;height:54dvh;border:0;background:white;color-scheme:light}
+dialog:has(.viewer.expanded){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:10px;border:0;border-radius:0}
+dialog:has(.viewer.expanded)>h2,.expanded>.muted,.expanded>.bar{display:none}
+.viewer.expanded{display:flex;flex-direction:column;height:100%}
+.expanded .viewerTools{margin:0 0 10px}
+.expanded .stage{flex:1;max-height:none;min-height:0}
+.expanded iframe{height:100%}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><aside id="side"></aside><main><article id="app"></article></main><div id="toast" role="status" hidden></div><dialog id="modal"></dialog>
 <script>
@@ -662,6 +671,9 @@ async function previewText(blob,tools,stage){
  const data=await blob.arrayBuffer()
  const text=new TextDecoder('utf-8',{fatal:true}).decode(data)
  if(text.includes('\0'))throw Error('binary')
+ showSource(text,tools,stage)
+}
+function showSource(text,tools,stage){
  const code=document.createElement('pre')
  stage.append(code)
  const chunk=32000
@@ -683,6 +695,54 @@ async function previewText(blob,tools,stage){
   e.target.textContent=t('Готово|Done|完成')
  })
  previewButton(tools,t('Перенос|Wrap|换行'),()=>code.classList.toggle('nowrap'))
+}
+async function previewHtml(blob,tools,stage){
+ const source=await blob.text()
+ if(!stage.isConnected)return
+ const viewer=stage.closest('.viewer')
+ let external=false
+ function render(site){
+  releasePreview()
+  stage.replaceChildren()
+  tools.replaceChildren()
+  stage.scrollTop=0
+  const pageButton=previewButton(tools,t('Сайт|Site|网页'),()=>render(true))
+  const codeButton=previewButton(tools,t('Код|Code|源码'),()=>render(false))
+  pageButton.setAttribute('aria-pressed',String(site))
+  codeButton.setAttribute('aria-pressed',String(!site))
+  if(!site){
+   viewer.classList.remove('expanded')
+   showSource(source,tools,stage)
+   return
+  }
+  const network=previewButton(tools,t('Внешние ресурсы|External assets|外部资源'),()=>{
+   if(!external&&!confirm(t('Разрешить странице загружать стили, скрипты и медиа с внешних сайтов по HTTPS?|Allow this page to load styles, scripts and media from external HTTPS sites?|允许此网页从外部 HTTPS 网站加载样式、脚本和媒体吗？')))return
+   external=!external
+   render(true)
+  })
+  network.setAttribute('aria-pressed',String(external))
+  const expand=previewButton(tools,'',()=>{
+   viewer.classList.toggle('expanded')
+   updateSize()
+  })
+  expand.className='expandSite'
+  function updateSize(){
+   expand.textContent=viewer.classList.contains('expanded')?t('Свернуть|Collapse|收起'):t('Развернуть|Expand|展开')
+  }
+  updateSize()
+  // An opaque origin keeps the embedded document separate from Telegram and the library.
+  const frame=document.createElement('iframe')
+  frame.title=t('Просмотр HTML|HTML preview|HTML 预览')
+  frame.sandbox='allow-scripts'
+  frame.referrerPolicy='no-referrer'
+  const resources='data: blob:'+(external?' https:':'')
+  const policy=`default-src 'none'; script-src 'unsafe-inline' ${resources}; style-src 'unsafe-inline' ${resources}; img-src ${resources}; font-src ${resources}; media-src ${resources}; form-action 'none'; base-uri 'none'`
+  const header=`<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${policy}">`
+  previewUrl=URL.createObjectURL(new Blob([header,source],{type:'text/html;charset=utf-8'}))
+  frame.src=previewUrl
+  stage.append(frame)
+ }
+ render(true)
 }
 async function previewPdf(blob,tools,stage,fail){
  const pdfjs=await import('/pdfjs/pdf.min.mjs')
@@ -738,7 +798,8 @@ async function viewFile(id){
  try{
   const blob=await api('file',versionOf(n))
   if(!stage.isConnected)return
-  const ext=n.filename.split('.').pop().toLowerCase()
+  const ext=n.filename.trim().split('.').pop().toLowerCase()
+  if(ext==='html'||ext==='htm')return await previewHtml(blob,tools,stage)
   if(ext==='pdf')return await previewPdf(blob,tools,stage,fail)
   const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',avif:'image/avif',
    mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',aac:'audio/aac',
