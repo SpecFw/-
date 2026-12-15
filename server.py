@@ -1,10 +1,14 @@
 import base64
 import hashlib
+import io
+import httpx
 import hmac
 import json
 import os
 import secrets
 import sqlite3
+import shutil
+from cryptography.exceptions import InvalidTag
 import threading
 import backup
 import time
@@ -81,10 +85,26 @@ def audit(db, uid, action, detail=''):
     db.execute('INSERT INTO events(actor,action,detail) VALUES(?,?,?)',(uid,action,str(detail)))
 
 
+def deliver(name):
+    """Send only an explicitly requested encrypted archive to the configured owner."""
+    path = backup.path_for(name)
+    if path.stat().st_size>49_000_000:
+        raise HTTPException(413)
+    with path.open('rb') as data:
+        response=httpx.post(f'https://api.telegram.org/bot{TOKEN}/sendDocument',
+                            data={'chat_id':OWNER,'disable_notification':'true'},
+                            files={'document':(name,data,'application/octet-stream')},timeout=90)
+    if not response.is_success or not response.json().get('ok'):
+        raise HTTPException(502)
+
+
 def maintenance(stop):
+    last_alert=0
     while not stop.is_set():
+        config=None
         try:
             with database() as db:
+                config=backup.policy(db)
                 cutoff = int(time.time()) - TRASH_DAYS * 86400
                 expired = db.execute('SELECT nid FROM trash WHERE deleted<=?',(cutoff,)).fetchall()
                 for (nid,) in expired:
@@ -95,14 +115,26 @@ def maintenance(stop):
             if name:
                 with database() as db:
                     audit(db,0,'backup',name)
+                    send_copy=config.telegram and backup.policy(db).telegram
+                if send_copy:
+                    deliver(name)
+                    with database() as db:
+                        audit(db,0,'deliver',name)
         except Exception as error:
             print('Maintenance failed:',type(error).__name__,flush=True)
             try:
                 with database() as db:
-                    audit(db,0,'failure')
+                    audit(db,0,'failure',type(error).__name__)
             except sqlite3.Error:
                 print('Unable to write maintenance log', flush=True)
-        stop.wait(900)
+            if config and config.alerts and time.time()-last_alert>=3600:
+                last_alert=time.time()
+                try:
+                    httpx.post(f'https://api.telegram.org/bot{TOKEN}/sendMessage',timeout=10,
+                               json={'chat_id':OWNER,'text':'⚠ Backup · '+type(error).__name__+' · /start'})
+                except httpx.HTTPError:
+                    pass
+        stop.wait(300)
 
 
 @asynccontextmanager
@@ -152,7 +184,14 @@ def admin_data(db):
     for nid,stamp,record in db.execute("""
             SELECT nid,deleted,data FROM trash JOIN notes ON nid=notes.id ORDER BY deleted DESC"""):
         trash.append([nid,stamp,json.loads(unseal(record))['title']])
+    config = backup.policy(db)
+    backup.ROOT.mkdir(mode=0o700,parents=True,exist_ok=True)
+    daily=db.execute("""SELECT stamp/86400,count(*) FROM events
+                        WHERE stamp >= (unixepoch()/86400-6)*86400 AND actor!=0
+                        GROUP BY stamp/86400""").fetchall()
     return dict(
+        activity=dict(daily),now=int(time.time()),policy=config,requests_open=requests_open(db),
+        due=config.due(),free=shutil.disk_usage(backup.ROOT).free,
         database_size=os.path.getsize(DB),
         trash=trash,
         backups=backup.snapshots(),
@@ -318,6 +357,8 @@ class Action(BaseModel):
     ttl: int = Field(0,ge=-1,le=8760)
     deadline: int = Field(0,ge=0,le=2**53-1)
     version: int = 0
+    policy: backup.Policy | None = None
+    selection: dict[int,str] = Field(default_factory=dict,max_length=500)
 
 
 def require(condition):
@@ -416,7 +457,6 @@ def save_note(db, uid, access, a):
 
 def qr_response(db, uid, nid, source):
     import segno
-    import io
     if source=='file':
         blob = db.execute('SELECT file FROM notes WHERE id=?',(nid,)).fetchone()[0]
         require(blob is not None)
@@ -466,6 +506,122 @@ def library(db, uid, access):
     return notes
 
 
+ADMIN_ACTIONS = {
+    'admin','role','backup','invite','revoke','restore','purge','policy','protect','unprotect',
+    'import','verify','extract','deliver','batch','registration','revoke_all','end_grant','renew_grant'
+}
+
+
+def requests_open(db):
+    return not db.execute("SELECT 1 FROM settings WHERE key='requests' AND value='closed'").fetchone()
+
+
+def batch(db, a):
+    """Apply a selection atomically, rejecting stale or partially deleted selections."""
+    if not a.selection or len(a.selection)>500 or a.value not in ('move','tag','hide','trash','pin','unpin'):
+        raise HTTPException(422)
+    label = a.category.strip()
+    if a.value in ('move','tag') and not label:
+        raise HTTPException(422)
+    for nid,rev in a.selection.items():
+        row = db.execute('SELECT data FROM notes WHERE id=? AND id NOT IN (SELECT nid FROM trash)',(nid,)).fetchone()
+        if not row or hashlib.sha256(row[0]).hexdigest()!=rev:
+            raise HTTPException(409)
+        note = json.loads(unseal(row[0]))
+        if a.value=='trash':
+            db.execute('INSERT INTO trash VALUES(?,unixepoch())',(nid,))
+            db.execute('DELETE FROM pins WHERE nid=?',(nid,))
+            audit(db,OWNER,'delete',nid)
+            continue
+        if a.value in ('pin','unpin'):
+            db.execute('DELETE FROM pins WHERE nid=?',(nid,))
+            if a.value=='pin':
+                db.execute('INSERT INTO pins VALUES(?,?)',(nid,time.time_ns()//1000))
+        elif a.value=='hide':
+            db.execute('DELETE FROM grants WHERE nid=?',(nid,))
+            db.execute('UPDATE notes SET private=1 WHERE id=?',(nid,))
+        else:
+            if a.value=='move':
+                if note['category']==label:
+                    continue
+                note['category']=label
+            else:
+                tags=note.setdefault('tags',[])
+                tag=label.lstrip('#')
+                if tag in tags:
+                    continue
+                if not tag or len(tag)>40 or len(tags)>=20 or ',' in tag or '，' in tag:
+                    raise HTTPException(422)
+                tags.append(tag)
+            archive(db,nid,False)
+        note['updated']=int(time.time())
+        db.execute('UPDATE notes SET data=? WHERE id=?',(seal(json.dumps(note).encode()),nid))
+        audit(db,OWNER,a.value,nid)
+
+
+def change_grant(db,a):
+    if len(a.people)!=1:
+        raise HTTPException(422)
+    target=a.people[0]
+    row=db.execute("""SELECT data FROM notes WHERE id=? AND private=1 AND
+                      id NOT IN (SELECT nid FROM trash)""",(a.id,)).fetchone()
+    if not row or hashlib.sha256(row[0]).hexdigest()!=a.revision:
+        raise HTTPException(409)
+    if a.op=='end_grant':
+        cursor=db.execute('DELETE FROM grants WHERE nid=? AND uid=?',(a.id,target))
+    else:
+        require(role(db,target) in ('reader','editor'))
+        cursor=db.execute("""UPDATE grants SET expires=max(expires,unixepoch())+?
+            WHERE nid=? AND uid=? AND expires>0""",(a.hours*3600,a.id,target))
+    if not cursor.rowcount:
+        raise HTTPException(409)
+    # Changing access invalidates previous download tickets and editor revisions.
+    db.execute('UPDATE notes SET data=? WHERE id=?',(seal(unseal(row[0])),a.id))
+    audit(db,OWNER,a.op,f'{a.id} → {target}')
+
+
+def inspect_archive(a):
+    with backup.inspect_copy(a.value) as (source,info):
+        if a.op=='verify':
+            items=[]
+            for nid,data,deleted in source.execute("""
+                SELECT n.id,data,t.deleted FROM notes n LEFT JOIN trash t ON n.id=t.nid ORDER BY n.id DESC
+            """):
+                note=json.loads(unseal(data))
+                items.append(dict(id=nid,title=note['title'],category=note['category'],
+                                  filename=note['filename'],deleted=bool(deleted)))
+            return dict(info=info,items=items)
+        if not a.revision or a.revision!=info['sha256']:
+            raise HTTPException(409)
+        row=source.execute('SELECT data,file FROM notes WHERE id=?',(a.id,)).fetchone()
+        if not row:
+            raise HTTPException(404)
+        return row
+
+
+def prepare_archive(a):
+    # Never hold a live SQLite write transaction while waiting for the archive lock.
+    try:
+        if a.op=='backup':
+            return backup.snapshot()
+        if a.op=='import':
+            return backup.import_file(io.BytesIO(base64.b64decode(a.upload,validate=True)))
+        if a.op=='deliver':
+            deliver(a.value)
+        if a.op in ('protect','unprotect'):
+            backup.protect(a.value,a.op=='protect')
+        if a.op in ('verify','extract'):
+            return inspect_archive(a)
+    except httpx.HTTPError:
+        raise HTTPException(502)
+    except FileNotFoundError:
+        raise HTTPException(404)
+    except (OSError,ValueError,sqlite3.Error,InvalidTag) as error:
+        with database() as db:
+            audit(db,OWNER,'failure',type(error).__name__)
+        raise HTTPException(507 if isinstance(error,OSError) else 422)
+
+
 def execute(uid, a):
     if a.op in ('menu_get','menu_save','menu_reset'):
         return edit_menu(uid,a)
@@ -481,17 +637,42 @@ def execute(uid, a):
             audit(db,uid,'export',a.value)
         return StreamingResponse(chunks(file),media_type='application/octet-stream',
                                  headers={'Content-Disposition':f'attachment; filename="{a.value}"'})
-    if a.op == 'backup':
+    if a.op in ADMIN_ACTIONS:
         require(uid==OWNER)
-        name = backup.snapshot()
+        prepared = prepare_archive(a)
     with database() as db:
         access = role(db, uid)
         owner = uid == OWNER
         require(access in ('owner', 'editor', 'reader'))
-        if a.op in ('admin','backup','invite','revoke','restore','purge'):
-            require(owner)
-            if a.op=='backup':
-                audit(db,uid,'backup',name)
+        if a.op in ADMIN_ACTIONS and a.op!='role':
+            if a.op=='batch':
+                batch(db,a)
+            elif a.op in ('end_grant','renew_grant'):
+                change_grant(db,a)
+            elif a.op=='policy':
+                if not a.policy:
+                    raise HTTPException(422)
+                db.execute("INSERT OR REPLACE INTO settings VALUES('backup_policy',?)",(a.policy.model_dump_json(),))
+                audit(db,uid,'policy')
+            elif a.op=='registration':
+                if a.value not in ('closed','open'):
+                    raise HTTPException(422)
+                db.execute("INSERT OR REPLACE INTO settings VALUES('requests',?)",(a.value,))
+                audit(db,uid,a.op,a.value)
+            elif a.op=='revoke_all':
+                db.execute('UPDATE invites SET revoked=1 WHERE revoked=0')
+                audit(db,uid,a.op)
+            elif a.op=='extract':
+                data,blob=prepared
+                note=json.loads(unseal(data))
+                note['updated']=int(time.time())
+                saved=db.execute('INSERT INTO notes(author,private,data,file) VALUES(?,1,?,?)',
+                                 (uid,seal(json.dumps(note).encode()),blob)).lastrowid
+                audit(db,uid,'extract',saved)
+            elif a.op in ('verify','protect','unprotect','deliver'):
+                audit(db,uid,a.op,a.value)
+            elif a.op in ('backup','import'):
+                audit(db,uid,a.op,prepared)
             elif a.op=='invite':
                 bot = db.execute("SELECT value FROM settings WHERE key='bot'").fetchone()
                 if not bot:
@@ -572,14 +753,15 @@ def execute(uid, a):
         notes = library(db,uid,access)
         users = db.execute('SELECT id,name,role FROM users WHERE id!=?',(OWNER,)).fetchall() if owner else []
         result = dict(role=access,notes=notes,users=users,saved=saved)
-        if owner and a.op in ('admin','role','backup','invite','revoke','restore','purge'):
+        if owner and a.op in ADMIN_ACTIONS:
             result.update(admin_data(db),link=link)
+            if a.op=='verify':
+                result['inspection']=prepared
         return result
 
 
 @app.get('/download/{token}')
 def download(token: str):
-    from cryptography.exceptions import InvalidTag
     if len(token)>512:
         raise HTTPException(404)
     try:

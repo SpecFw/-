@@ -43,7 +43,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
-<script>const icons={"House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","FolderOpen":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","Bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","ShieldCheck":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Pin":"<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>","ArrowUpRight":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","Server":"<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\"/><line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\"/><line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\"/>","Shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>","Terminal":"<path d=\"M12 19h8\"/><path d=\"m4 17 6-6-6-6\"/>","BookOpen":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","FileText":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","FileCode":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>","Tv":"<path d=\"m17 2-5 5-5-5\"/><rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","CircleUserRound":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\"/><circle cx=\"12\" cy=\"11\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","Languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","Image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","Link":"<path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\"/><path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\"/><path d=\"m9 15 6-6\"/>","Inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\"/>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","QrCode":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","History":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","Paperclip":"<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/>","SlidersHorizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>"}</script>
+<script>const icons={"House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","FolderOpen":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","Bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","ShieldCheck":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Pin":"<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>","ArrowUpRight":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","Server":"<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\"/><line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\"/><line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\"/>","Shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>","Terminal":"<path d=\"M12 19h8\"/><path d=\"m4 17 6-6-6-6\"/>","BookOpen":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","FileText":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","FileCode":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>","Tv":"<path d=\"m17 2-5 5-5-5\"/><rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","CircleUserRound":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\"/><circle cx=\"12\" cy=\"11\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","Languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","Image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","Link":"<path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\"/><path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\"/><path d=\"m9 15 6-6\"/>","Inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\"/>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","QrCode":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","History":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","Paperclip":"<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/>","SlidersHorizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","Ticket":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2\"/><path d=\"M13 17v2\"/><path d=\"M13 11v2\"/>","KeyRound":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","Folders":"<path d=\"M20 5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z\"/><path d=\"M3 8.268a2 2 0 0 0-1 1.738V19a2 2 0 0 0 2 2h11a2 2 0 0 0 1.732-1\"/>","HardDrive":"<path d=\"M10 16h.01\"/><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/><path d=\"M21.946 12.013H2.054\"/><path d=\"M6 16h.01\"/>","RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","Database":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5\"/><path d=\"M3 12a9 3 0 0 0 18 0\"/>","Clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","Send":"<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\"/><path d=\"M20.7 3.3 9.34 14.66\"/>","LockKeyhole":"<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>","Upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>"}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101011;color:#fafafa;font:15px Arial,sans-serif;color-scheme:dark}
 button,input,textarea,select{font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
@@ -219,6 +219,74 @@ summary{cursor:pointer}
 .accessView{font-size:13px;margin-top:8px;gap:6px}
 .accessView svg{width:16px;height:16px}
 @media(max-width:480px){.summary>div{padding:10px}.summary small{font-size:12px}}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.overview .summary{margin:0;gap:0;align-items:center;padding:20px 0}
+.overview .summary,.activity,.moduleGrid,.backupHero,.bulk{border:1px solid var(--edge);background:var(--surface);border-radius:18px}
+.overview .summary>div{background:transparent;border:none;border-radius:0;text-align:center;padding:4px}
+.overview .summary>div+div{border-left:1px solid var(--edge)}
+.overview .summary b,.activity strong{font-size:clamp(18px,2vw,26px);font-weight:600;letter-spacing:-.04em}
+.activity,.adminCols,.moduleGrid{display:grid;align-items:start;gap:20px}
+.activity{padding:16px;grid-template-columns:1fr 1.7fr;align-items:center}
+.activity strong{display:block;margin-top:8px}
+.bars{display:flex;align-items:end;justify-content:space-between;gap:5px}
+.bars>div{display:grid;justify-items:center;gap:5px;flex:1}
+.bars small{font-size:11px}
+.bars i{display:block;width:75%;max-width:22px;border-radius:5px;background:#84848b}
+.bars>div:last-child i{background:var(--accent)}
+.adminCols{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.membersTitle{margin:0}
+.membersTitle button{padding:10px 12px}
+.userSearch{margin:10px 0}
+.userSearch input,.filters input{flex:1;padding:12px}
+.userSearch select{flex:0 0 42%}
+.filters label{flex:1;min-width:0;font-size:13px}
+.moduleGrid{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--edge);overflow:hidden}
+.module{border-radius:0;align-items:flex-start;display:grid;grid-template-columns:1fr auto;grid-template-rows:24px auto;gap:14px;padding:17px;width:100%;height:auto;background:var(--surface);font-size:15px;font-weight:600}
+.module>.grow{grid-row:2;grid-column:span 2}
+.module small{justify-self:end;align-self:center}
+.module small svg{width:16px;height:16px}
+.backupCard{display:grid;gap:12px;width:100%;padding:20px;text-align:left;background:linear-gradient(115deg,#353539,#1c1c1e);border:1px solid #47474a;border-radius:18px;color:white}
+.backupCard .flex,.backupHero .flex,.bulk .flex{justify-content:space-between}
+.backupCard .flex:first-child svg:last-child{margin-left:auto}
+.backupCard b{font-size:23px;letter-spacing:-.03em}
+.backupCard small,.light .backupCard small{color:#d5d5da}
+.light .backupCard:hover{background:#29292c!important}
+.backupHero{padding:20px}
+.backupHero b{font-size:24px;flex:1;letter-spacing:-.04em}
+.backupHero p{margin:12px 0 6px}
+.backupActions{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
+.backupActions button{font-size:14px;gap:7px}
+.archiveOptions{margin-top:20px;gap:6px}
+.archiveOptions button{padding:13px}
+.archive small{display:block;margin-top:4px}
+#archives,#grantList,#userList,#recoveryList{margin-top:14px}
+.bulk{padding:14px;display:grid;gap:12px;margin:14px 0}
+.bulk select,.bulk input{padding:11px}
+#results label{padding:15px}
+#results input,.inline input{accent-color:var(--accent)}
+#results label:has(input:checked){background:var(--edge)}
+#results .list{overflow:hidden}
+#eventsList{margin-top:15px}
+@media(max-width:1100px){
+ .adminCols{grid-template-columns:minmax(0,1fr)}
+ .overview{grid-template-columns:1fr}
+ .moduleGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .membersTitle{margin-top:8px}
+}
+@media(max-width:570px){
+ .overview{gap:10px;margin:16px 0}
+ .overview .summary{padding:14px 0}
+ .activity{padding:12px;gap:12px}
+ .adminCols h2{margin-top:18px}
+ .moduleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .module{padding:14px;gap:9px;font-size:14px}
+ .backupCard{padding:16px;gap:10px}
+ .backupCard b{font-size:21px}
+ .backupHero{padding:15px}
+ .backupActions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.backupActions button{justify-content:center}.backupActions .primary{grid-column:span 2}
+ .backupActions button{font-size:13px}
+ .backupActions .primary{padding:11px}
+}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><aside id="side"></aside><main><article id="app"></article></main><div id="toast" role="status" hidden></div><dialog id="modal"></dialog>
 <script>
@@ -288,6 +356,19 @@ async function api(op='list',fields={}){
    alert(t('Данные изменились. Обновите страницу.|Data changed. Refresh the page.|数据已更改，请刷新页面。'))
    throw Error('conflict')
   }
+  const errors={
+   413:'Лимит Telegram — 49 МБ|Telegram limit is 49 MB|Telegram 上限为 49 MB',
+   404:'Файл не найден. Обновите список.|File missing. Refresh the list.|文件不存在，请刷新列表。',
+   502:'Telegram не принял архив. Проверьте /start и соединение.|Telegram delivery failed. Check /start and connectivity.|发送失败，请检查 /start 和网络。',
+   507:'Проверьте свободное место и права на папку копий.|Check free space and backup folder permissions.|请检查可用空间和备份目录权限。'
+  }
+  if(response.status===422&&['import','verify','extract','backup'].includes(op)){
+   errors[422]='Не удалось проверить архив. Данные не заменены.|Verification failed. No data replaced.|验证失败，原始数据已保留。'
+  }
+  if(errors[response.status]){
+   alert(t(errors[response.status]))
+   throw Error('conflict')
+  }
   throw Error(response.status)
  }
  if(['ticket','inspect','history'].includes(op)||op.startsWith('menu_'))return response.json()
@@ -323,6 +404,7 @@ function syncBack(){
 }
 function back(){
  if(modal.open)return modal.requestClose?modal.requestClose():closeDialog()
+ if(page===3&&panel)return loadAdmin()
  if(category>=0)return go(1)
  go(0)
 }
@@ -838,6 +920,12 @@ const sections={
  backups:'Резервные копии|Backups|备份'
 }
 const actions={
+ import:'Импорт архива|Imported backup|导入备份',verify:'Архив проверен|Backup verified|备份已验证',extract:'Запись из архива|Recovered item|已恢复条目',
+ protect:'Защита копии|Protected backup|保护备份',unprotect:'Снятие защиты|Unprotected backup|取消保护',
+ deliver:'Архив отправлен|Backup sent|备份已发送',policy:'Изменено расписание|Schedule changed|计划已更新',
+ registration:'Приём заявок|Registration|申请设置',revoke_all:'Ссылки отозваны|Invites revoked|邀请已撤销',
+ end_grant:'Доступ отозван|Revoked access|已撤销权限',renew_grant:'Доступ продлён|Access extended|已延期',
+ move:'Перенос|Moved|已移动',hide:'Личный доступ|Made private|设为私人',tag:'Метка добавлена|Tagged|已添加标签',
  qr:'Создан QR-код|QR generated|生成二维码',revert:'Возврат версии|Version restored|已还原版本',
  menu_save:'Меню изменено|Menu updated|菜单已更新',menu_reset:'Меню сброшено|Menu reset|菜单已重置',
  ...labels,request:'Заявка на доступ|Access requested|申请访问',
@@ -857,41 +945,163 @@ async function loadAdmin(section){
  await api('admin')
  if(page===3)admin(section)
 }
-function admin(section){
- if(section==='design'){
-  app.querySelector('h1').textContent=t(designTitle)
-  designEditor()
-  window.scrollTo(0,0)
+const workspaces={
+ ...sections,
+ grants:'Доступ по людям|Personal access|个人权限',
+ organize:'Организация|Organize|整理',
+ design:designTitle
+}
+let panel=''
+const storageSize=bytes=>bytes>=1073741824?(bytes/1073741824).toFixed(1)+' GB':sizeLabel(bytes)
+function admin(section=''){
+ panel=section
+ const tools=['invites','grants','organize','design','events','trash']
+ const icons=['Ticket','KeyRound','Folders','SlidersHorizontal','History','Trash2']
+ const counts=[state.invites.length,allGrants().length,cats.length,null,state.events.length,state.trash.length]
+ const isSection=Object.hasOwn(workspaces,section)
+ const header=app.querySelector('header')
+ header.querySelector('h1').textContent=t(isSection?workspaces[section]:pages[3])
+ header.querySelector('.refresh')?.remove()
+ if(section!=='design')header.insertAdjacentHTML('beforeend',`<button class="refresh square" aria-label="${t('Обновить|Refresh|刷新')}" onclick="loadAdmin(panel)">${icon('RefreshCw')}</button>`)
+ window.scrollTo(0,0)
+ if(section==='design')return designEditor()
+ if(isSection){
+  content.innerHTML='<div class="toolbar"><button class="muted" onclick="admin()">‹ '+t(pages[3])+'</button></div>'
+  const views={invites:showInvites,events:showEvents,trash:showTrash,backups:showBackups,grants:showGrants,organize:organize}
+  views[section]()
   return
  }
- const tools=Object.keys(sections)
- const top='<button class="muted" onclick="admin()">‹ '+t(pages[3])+'</button>'
- if(tools.includes(section)){
-  app.querySelector('h1').textContent=t(sections[section])
-  content.innerHTML='<div class="toolbar">'+top+'</div>'
-  if(section==='invites')showInvites()
-  if(section==='events')showEvents()
-  if(section==='trash')showTrash()
-  if(section==='backups')showBackups()
-  window.scrollTo(0,0)
-  return
- }
- app.querySelector('h1').textContent=t(pages[3])
- const icons=['ArrowUpRight','FileText','FolderOpen','Server']
- const counts=[state.invites.length,state.events.length,state.trash.length,state.backups.length]
  const members=state.users.filter(u=>['reader','editor'].includes(u[2])).length
- const stats=[[t('Материалы|Items|内容'),state.notes.length],[t('Участники|Members|成员'),members],[t('База|Database|数据库'),sizeLabel(state.database_size)]]
- content.innerHTML='<div class="summary">'+stats.map(([label,value])=>`<div><b>${value}</b><small>${label}</small></div>`).join('')+'</div>'+
- `<button class="primary" style="margin-top:22px" onclick="admin('design')">${icon('Settings')}${t(designTitle)}</button><div class="grid dashboard">`+tools.map((key,i)=>
-  `<button class="tile" onclick="admin('${key}')"><span>${icon(icons[i])}<small>${counts[i]}</small></span><b>${t(sections[key])}</b></button>`
- ).join('')+'</div><h2>'+t('Доступ|Access|访问权限')+'</h2>'+
- rows([...state.users].sort((a,b)=>Number(b[2]==='pending')-Number(a[2]==='pending')).map(([id,name,role])=>{
+ const stats=[[t('Материалы|Items|内容'),state.notes.length],[t('Участники|Members|成员'),members],[t('База|Database|数据库'),storageSize(state.database_size)]]
+ const pending=state.users.filter(u=>u[2]==='pending').length
+ const nextSection=tools.map((key,i)=>`<button class="module" onclick="admin('${key}')">
+  ${icon(icons[i])}<span class="grow">${t(workspaces[key])}</span><small>${counts[i]??icon('ChevronRight')}</small></button>`).join('')
+ content.innerHTML=`<div class="overview"><div class="summary">${stats.map(([label,value])=>`<div><b>${value}</b><small>${label}</small></div>`).join('')}</div>
+ ${activityGraph()}</div>
+ <div class="adminCols"><div>${backupStatus()}
+ <h2>${t('Управление|Manage|管理')}</h2><div class="moduleGrid">${nextSection}</div></div>
+ <div><h2 class="membersTitle">${t('Люди|People|用户')}<button class="primary" onclick="newInvite()">${icon('Plus')}${t('Пригласить|Invite|邀请')}</button></h2>
+ <label class="inline"><input type="checkbox" ${state.requests_open?'checked':''} onchange="registration(this)">${t('Принимать заявки|Accept requests|接受申请')}</label>
+ <div class="filters userSearch"><input type="search" placeholder="${t('Имя или ID|Name or ID|名字或 ID')}" oninput="userRows()">
+ <select onchange="userRows()"><option value="">${t('Все роли|All roles|所有角色')}</option>
+ ${['pending','reader','editor','blocked'].map(r=>`<option value="${r}">${t(labels[r])}${r==='pending'?' · '+pending:''}</option>`).join('')}</select></div>
+ <div id="userList"></div></div></div>`
+ userRows()
+}
+function userRows(){
+ const roleFilter=document.querySelector('.userSearch select').value
+ const needle=document.querySelector('.userSearch input').value.trim().toLowerCase()
+ const people=state.users.filter(([id,name,role])=>(!roleFilter||roleFilter===role)&&(name+' '+id).toLowerCase().includes(needle))
+ people.sort((a,b)=>Number(b[2]==='pending')-Number(a[2]==='pending'))
+ document.querySelector('#userList').innerHTML=rows(people.map(([id,name,role])=>{
   const choices=Object.keys(labels).filter(r=>r!=='owner'&&(r!=='pending'||role===r))
-  return `<div class="row"><span class="grow">${safe(name)}<br><small>${id}</small>
+  return `<div class="row"><span class="grow"><b>${safe(name)}</b><small>${id}</small>
    ${['reader','editor'].includes(role)?`<button class="accessView" onclick="userView(${id})">${icon('Eye')}${t('Что видит|Access|查看权限')}</button>`:''}</span>
-   <select style="width:48%" onchange="changeRole(${id},this.value)">
+   <select style="width:44%" onchange="changeRole(${id},this.value)">
    ${choices.map(r=>`<option value="${r}" ${role===r?'selected':''}>${t(labels[r])}</option>`).join('')}</select></div>`
  }).join(''))
+}
+function activityGraph(){
+ const today=Math.floor(state.now/86400)
+ const days=Array.from({length:7},(_,i)=>today-6+i)
+ const values=days.map(day=>state.activity[day]||0)
+ const peak=Math.max(1,...values)
+ const bars=days.map((day,i)=>{
+  const label=new Date(day*86400000).toLocaleDateString(['ru','en','zh'][lang],{weekday:'short',timeZone:'UTC'})
+  return `<div><small>${values[i]}</small><i style="height:${2+Math.round(values[i]*36/peak)}px"></i><small>${label}</small></div>`
+ }).join('')
+ return `<div class="activity"><div><small>${t('Действия за 7 дней|7-day activity|近七天操作')}</small><strong>${values.reduce((a,b)=>a+b,0)}</strong></div><div class="bars">${bars}</div></div>`
+}
+async function registration(box){
+ box.disabled=true
+ try{
+  await api('registration',{value:box.checked?'open':'closed'})
+  notice(t('Сохранено|Saved|已保存'))
+ }catch(error){box.checked=!box.checked;throw error}
+ finally{box.disabled=false}
+}
+function allGrants(){
+ const names=new Map(state.users.map(([id,name])=>[id,name]))
+ return state.notes.flatMap(n=>n.grants.map(([id,end])=>({n,id,end,name:names.get(id)||String(id)})))
+   .sort((a,b)=>(a.end||Infinity)-(b.end||Infinity))
+}
+function showGrants(){
+ const list=allGrants()
+ content.innerHTML+=`<input type="search" id="grantSearch" placeholder="${t('Участник или материал|Person or item|用户或内容')}"><div id="grantList"></div>`
+ const search=document.querySelector('#grantSearch')
+ search.oninput=()=>{
+  const results=list.filter(g=>(g.name+' '+g.n.title+' '+g.id).toLowerCase().includes(search.value.toLowerCase()))
+  document.querySelector('#grantList').innerHTML=rows(results.map(({n,id,end,name})=>`
+   <div class="row"><div class="grow"><b>${safe(n.title)}</b>${safe(name)}
+   <p class="muted">${end?date(end):t('Бессрочно|No expiry|永久')}</p>
+   <div class="bar">${end?`<button onclick="changeGrant(${n.id},${id},true)">${t('+ 24 часа|+ 24 hours|+ 24 小时')}</button>`:''}
+   <button onclick="changeGrant(${n.id},${id},false)">${t('Отозвать|Revoke|撤销')}</button></div></div></div>`).join(''))
+ }
+ search.oninput()
+}
+async function changeGrant(nid,uid,extend){
+ if(!confirm(t(extend?'Продлить доступ на сутки?|Extend by 24 hours?|延长 24 小时？':'Отозвать доступ к записи?|Revoke access to this item?|撤销此权限？')))return
+ await api(extend?'renew_grant':'end_grant',{...versionOf(get(nid)),people:[uid],hours:24})
+ if(page===3)admin('grants')
+}
+function organize(){
+ const operations=['move','tag','pin','unpin','hide','trash']
+ const names=['Переместить в категорию|Move to category|移动到分类','Добавить тег|Add tag|添加标签','Закрепить|Pin|置顶','Открепить|Unpin|取消置顶','Сделать личными|Make private|设为私人','В корзину|Move to trash|移入回收站']
+ content.innerHTML+=`<div class="filters"><input type="search" id="lookup" placeholder="${t('Поиск|Search|搜索')}">
+ <select id="group"><option value="">${t('Все категории|All categories|所有分类')}</option></select></div>
+ <div class="bulk"><select id="operation">${operations.map((key,i)=>`<option value="${key}">${t(names[i])}</option>`).join('')}</select>
+ <input id="argument" list="categoryNames" maxlength="60"><datalist id="categoryNames"></datalist>
+ <div class="flex"><button id="selectAll">${t('Выбрать все|Select all|全选')}</button><button class="primary" id="apply"></button></div></div>
+ <div id="results"></div>`
+ const el=id=>document.getElementById(id)
+ for(const name of cats){
+  el('group').add(new Option(name,name))
+  el('categoryNames').append(new Option(name,name))
+ }
+ const op=el('operation'),arg=el('argument'),apply=el('apply')
+ op.onchange=()=>{
+  arg.hidden=!['tag','move'].includes(op.value)
+  arg.value=''
+  arg.maxLength=op.value==='tag'?40:60
+  arg.placeholder=t(op.value==='move'?'Название категории|Category name|分类名称':'Тег|Tag|标签')
+ }
+ op.onchange()
+ const selection=new Map()
+ let displayed=[]
+ function update(){
+  apply.disabled=!selection.size
+  apply.textContent=t('Применить|Apply|应用')+' · '+selection.size
+  el('selectAll').textContent=t(displayed.length&&displayed.every(n=>selection.has(n.id))?'Снять выбор|Clear selection|取消全选':'Выбрать все|Select all|全选')
+ }
+ function render(){
+  const q=el('lookup').value.toLowerCase(),group=el('group').value
+  displayed=state.notes.filter(n=>(!group||group===n.category)&&[n.title,n.filename,...n.tags].join(' ').toLowerCase().includes(q))
+  el('results').innerHTML=rows(displayed.map(n=>`<label class="row inline"><input type="checkbox" value="${n.id}" ${selection.has(n.id)?'checked':''}><span class="grow"><b>${safe(n.title)}</b><small>${safe(n.category)} · ${scopeOf(n)}</small></span></label>`).join(''))
+  update()
+ }
+ el('results').onchange=e=>{
+  const n=get(Number(e.target.value))
+  if(e.target.checked)selection.set(n.id,n.revision)
+  else selection.delete(n.id)
+  update()
+ }
+ el('selectAll').onclick=()=>{
+  if(displayed.every(n=>selection.has(n.id)))selection.clear()
+  else for(const n of displayed)selection.set(n.id,n.revision)
+  render()
+ }
+ el('lookup').oninput=el('group').onchange=()=>{selection.clear();render()}
+ apply.onclick=async()=>{
+  if(!arg.hidden&&!arg.value.trim())return arg.focus()
+  if(!confirm(op.selectedOptions[0].textContent+' · '+selection.size+'?'))return
+  apply.disabled=true
+  try{
+   await api('batch',{value:op.value,category:arg.value.trim(),selection:Object.fromEntries(selection)})
+   if(page===3)admin('organize')
+   notice(t('Готово|Done|完成'))
+  }finally{apply.disabled=false}
+ }
+ render()
 }
 async function userView(id){
  await api('admin')
@@ -914,6 +1124,12 @@ function showInvites(){
  rows(state.invites.map(([id,end,max,used])=>`<div class="row">
  <span class="grow"><b>№ ${id}　·　${used} / ${max}</b><small>${t('До|Until|截止')} ${date(end)}</small></span>
  <button onclick="manage('revoke','invites',${id})">${t('Отозвать|Revoke|撤销')}</button></div>`).join(''))
+ if(state.invites.length)content.innerHTML+='<p><button class="danger" onclick="revokeAll()">'+t('Отозвать все ссылки|Revoke all links|撤销所有链接')+'</button></p>'
+}
+async function revokeAll(){
+ if(!confirm(t('Отозвать все активные ссылки?|Revoke all active links?|撤销所有有效链接？')))return
+ await api('revoke_all')
+ if(page===3)admin('invites')
 }
 function newInvite(){
  popup(t('Пригласить читателя|Invite a reader|邀请读者'),`<form>
@@ -951,8 +1167,10 @@ async function copyInvite(button){
 function showEvents(){
  const titles=new Map(state.notes.map(n=>[n.id,n.title]))
  for(const [id,,title] of state.trash)titles.set(id,title)
- const materials=['qr','revert','add','edit','pin','unpin','delete','purge','file','restore']
- content.innerHTML+=rows(state.events.map(([stamp,uid,action,detail])=>{
+ const materials=['extract','tag','move','hide','qr','revert','add','edit','pin','unpin','delete','purge','file','restore']
+ content.innerHTML+=`<div class="filters"><input type="search" id="eventSearch" placeholder="${t('Фильтр журнала|Search log|搜索日志')}">
+ <button class="square" id="exportLog" aria-label="CSV">${icon('Download')}</button></div><div id="eventsList"></div>`
+ const records=state.events.map(([stamp,uid,action,detail])=>{
   const who=uid===0?t('Система|System|系统'):state.users.find(u=>u[0]===uid)?.[1]||t(labels.owner)
   let target=detail?' · '+safe(detail):''
   if(materials.includes(action)){
@@ -962,9 +1180,18 @@ function showEvents(){
   if(['backup','export','recover'].includes(action)){
    target=' · '+t(detail.startsWith('auto')?'Авто|Auto|自动':'Вручную|Manual|手动')
   }
-  return `<div class="row"><span class="grow"><b>${t(actions[action]||action)}${target}</b>
-  <small>${safe(who)} ${uid||''}　·　${date(stamp)}</small></span></div>`
- }).join(''))
+  const search=[who,uid,action,detail,date(stamp),t(actions[action]||action),materials.includes(action)?titles.get(Number(detail)):''].join(' ').toLowerCase()
+  return {stamp,uid,action,detail,who,search,html:`<div class="row"><span class="grow"><b>${t(actions[action]||action)}${target}</b>
+  <small>${safe(who)} ${uid||''}　·　${date(stamp)}</small></span></div>`}
+ })
+ const field=document.querySelector('#eventSearch')
+ const filtered=()=>records.filter(r=>r.search.includes(field.value.trim().toLowerCase()))
+ field.oninput=()=>document.querySelector('#eventsList').innerHTML=rows(filtered().map(r=>r.html).join(''))
+ field.oninput()
+ document.querySelector('#exportLog').onclick=()=>{
+  const data=filtered().map(r=>[new Date(r.stamp*1000).toISOString(),r.uid,r.action,r.detail].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(','))
+  saveBlob(new Blob(['timestamp,actor,action,detail\n'+data.join('\n')],{type:'text/csv'}),'activity.csv')
+ }
 }
 function showTrash(){
  content.innerHTML+='<p class="muted">'+t('Материалы хранятся 30 дней.|Items stay here for 30 days.|内容保留 30 天。')+'</p>'+
@@ -972,18 +1199,140 @@ function showTrash(){
  <div class="options"><button onclick="manage('restore','trash',${id})">${t('Вернуть|Restore|恢复')}</button>
  <button class="muted" onclick="manage('purge','trash',${id})">${t('Удалить навсегда|Delete forever|永久删除')}</button></div></div>`).join(''))
 }
-function showBackups(){
- content.innerHTML+='<button class="primary" onclick="manage(\'backup\',\'backups\',0,this)">'+icon('Plus')+
- t('Создать копию|Back up now|立即备份')+'</button><p class="muted">'+
- t('Ежедневно в 03:00 UTC. Хранятся 7 автоматических и 3 ручные копии.|Daily at 03:00 UTC. Keeps 7 scheduled and 3 manual backups.|每天 03:00 UTC，保留 7 份自动备份和 3 份手动备份。')+'</p>'+
- rows(state.backups.map((b,i)=>`<div class="row"><span class="grow"><b>${date(b.time)}</b>
- <small>${b.name.startsWith('auto')?t('Авто|Auto|自动'):t('Вручную|Manual|手动')} · ${(b.size/1048576).toFixed(2)} MB</small></span>
- <button onclick="exportBackup(${i})">${t('Скачать|Download|下载')}</button></div>`).join(''))
+const scheduleName='Расписание|Schedule|计划'
+const downloadLabel='Скачать|Download|下载'
+function nextBackup(){
+ const recent=state.backups.find(b=>b.name.startsWith('auto')&&b.verified)
+ return recent&&recent.time>=state.due?date(state.due+state.policy.interval*3600):t('В течение 5 минут|Within 5 minutes|5 分钟内')
 }
-async function exportBackup(index){
- const name=state.backups[index].name
+function backupStatus(){
+ const recent=state.backups[0]
+ const issue=state.events.find(e=>e[2]==='failure'||e[2]==='backup')
+ const status=issue?.[2]==='failure'?t('Проверьте журнал|Check log|检查日志'):recent?.verified?t('Проверено|Verified|已验证'):t('Нет проверки|Unverified|未检查')
+ return `<button class="backupCard" onclick="admin('backups')">
+ <span class="flex">${icon('HardDrive')} ${t(sections.backups)} ${icon('ChevronRight')}</span>
+ <b>${recent?date(recent.time):t('Нет копий|No backups|暂无备份')}</b>
+ <span class="flex"><small>${status} · ${state.backups.length}</small><small>${storageSize(state.backups.reduce((sum,b)=>sum+b.size,0))}</small></span></button>`
+}
+function showBackups(){
+ const p=state.policy
+ const total=state.backups.reduce((sum,b)=>sum+b.size,0)
+ content.innerHTML+=`<div class="backupHero"><div class="flex">${icon('HardDrive')}<b>${storageSize(total)}</b>
+ <small>${t('Свободно|Free|可用')} · ${storageSize(state.free)}</small></div>
+ <p>${t('Следующая копия|Next backup|下次备份')} · ${nextBackup()}</p>
+ <small>${t('Интервал, ч|Interval, h|间隔（小时）')} · ${p.interval}　${t('Авто|Auto|自动')} · ${p.automatic}　${t('Вручную|Manual|手动')} · ${p.manual}</small>
+ <div class="backupActions"><button class="primary" onclick="backupJob('backup',this)">${icon('Plus')}${t('Создать копию|Back up now|立即备份')}</button>
+ <button onclick="configureBackup()">${icon('Settings')}${t(scheduleName)}</button>
+ <button onclick="uploadBackup()">${icon('Upload')}${t('Импорт|Import|导入')}</button></div></div>
+ <div class="chips" id="archiveFilters"></div><div id="archives"></div>`
+ const choices=['Все|All|全部','Авто|Auto|自动','Вручную|Manual|手动','Защищённые|Protected|受保护']
+ const list=document.querySelector('#archives')
+ function filterArchives(index){
+  document.querySelector('#archiveFilters').innerHTML=choices.map((name,i)=>`<button class="${i===index?'chosen':''}">${t(name)}</button>`).join('')
+  document.querySelectorAll('#archiveFilters button').forEach((btn,i)=>btn.onclick=()=>filterArchives(i))
+  list.innerHTML=rows(state.backups.map((b,i)=>{
+   const auto=b.name.startsWith('auto')
+   if(index===1&&!auto||index===2&&auto||index===3&&!b.protected)return ''
+   return `<div class="row archive"><button class="grow" onclick="archiveDetail(${i})">
+   <span class="square">${icon(b.protected?'LockKeyhole':auto?'Clock':'Database')}</span>
+   <span class="grow"><b>${date(b.time)}</b><small>${t(choices[auto?1:2])} · ${storageSize(b.size)}</small>
+   <small>${b.verified?t('Проверено|Verified|已验证')+' · '+b.count+' '+t('записей|items|条'):t('Без проверки|Not verified|未验证')}</small></span>
+   ${icon('ChevronRight')}</button><button class="mark" aria-label="${t(downloadLabel)}" onclick="exportBackup(${i})">${icon('Download')}</button></div>`
+  }).join(''))
+ }
+ filterArchives(0)
+}
+async function backupJob(op,button,name='',extra={}){
+ const label=button.innerHTML
+ if(button.disabled)return
+ button.disabled=true
+ button.textContent=t('Выполняется…|Working…|处理中…')
+ try{
+  await api(op,{value:name,...extra})
+  if(page!==3||panel!=='backups')return
+  admin('backups')
+  if(op==='verify')recoveryBrowser(name,state.inspection)
+  else{
+   modal.close()
+   notice(t(op==='deliver'?'Отправлено в Telegram|Sent to Telegram|已发送至 Telegram':'Готово|Done|完成'))
+  }
+ }finally{
+  button.disabled=false
+  button.innerHTML=label
+ }
+}
+function uploadBackup(){
+ popup(t('Импорт копии|Import backup|导入备份'),`<form>
+ <small>${t('Файл .vault до 10 МБ с тем же ключом. После проверки архив защищается от ротации. Рабочая база сохранится.|Choose a .vault up to 10 MB encrypted with this key. Verified imports are protected from rotation. Live records are preserved.|选择使用相同密钥加密且不超过 10 MB 的 .vault。验证后将保护备份。当前数据保持不变。')}</small>
+ <input type="file" accept=".vault" required>
+ <button class="primary">${t('Проверить и добавить|Verify and import|验证并导入')}</button></form>`)
+ modal.querySelector('form').onsubmit=async e=>{
+  e.preventDefault()
+  const file=modal.querySelector('input').files[0]
+  if(!file?.size||file.size>10000000)return alert('1 B – 10 MB')
+  const button=modal.querySelector('form button')
+  const reader=new FileReader()
+  reader.onload=()=>backupJob('import',button,'',{upload:reader.result.split(',')[1]})
+  reader.readAsDataURL(file)
+ }
+}
+function configureBackup(){
+ const p=state.policy
+ popup(t(scheduleName),`<form>
+ <div class="filters"><label>${t('Интервал, ч|Interval, h|间隔（小时）')}<select name="interval">${[6,12,24].map(h=>`<option ${h===p.interval?'selected':''}>${h}</option>`).join('')}</select></label>
+ <label>${t('Час старта|Start hour|开始时间')} UTC<input name="hour" type="number" min="0" max="23" value="${p.hour}" required></label></div>
+ <div class="filters"><label>${t('Автокопий|Keep auto|自动保留数')}<input name="automatic" type="number" min="1" max="60" value="${p.automatic}" required></label>
+ <label>${t('Ручных копий|Keep manual|手动保留数')}<input name="manual" type="number" min="1" max="30" value="${p.manual}" required></label></div>
+ <small>${t('Защищённые копии хранятся сверх лимита. Лимиты применяются со следующей копии.|Protected backups are extra. Limits apply at the next backup.|受保护备份不计入上限。新限制从下次备份开始生效。')}</small>
+ <label class="inline"><input name="telegram" type="checkbox" ${p.telegram?'checked':''}>${t('Присылать мне зашифрованные автокопии до 49 МБ в Telegram|Send me encrypted auto backups up to 49 MB in Telegram|通过 Telegram 发送不超过 49 MB 的加密自动备份')}</label>
+ <label class="inline"><input name="alerts" type="checkbox" ${p.alerts?'checked':''}>${t('Уведомлять об ошибках в Telegram|Telegram error alerts|Telegram 错误通知')}</label>
+ <button class="primary">${t('Сохранить|Save|保存')}</button></form>`)
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const f=e.target.elements
+  const policy={interval:+f.interval.value,hour:+f.hour.value,automatic:+f.automatic.value,manual:+f.manual.value,telegram:f.telegram.checked,alerts:f.alerts.checked}
+  if((policy.manual<p.manual||policy.automatic<p.automatic)&&!confirm(t('При следующей ротации старые незащищённые копии сверх лимита будут удалены. Продолжить?|Older unprotected backups over the limit will be removed on rotation. Continue?|下次轮换将删除超出限制的旧备份，是否继续？')))return
+  backupJob('policy',e.submitter||modal.querySelector('form button'),'',{policy})
+ }
+}
+function archiveDetail(index){
+ const b=state.backups[index]
+ const lock=b.protected?'unprotect':'protect'
+ popup(date(b.time),`<p class="muted">${safe(b.name)} · ${storageSize(b.size)}</p>
+ ${b.verified?`<p>${t('Проверено|Verified|已验证')} · ${date(b.verified)}<br>${t('Записей с корзиной|Items including trash|条目（含回收站）')} · ${b.count}　${t('Файлов|Files|文件')} · ${b.files}</p>
+ <details><summary>SHA-256</summary><pre>${safe(b.sha256)}</pre></details>`:''}
+ <div class="options archiveOptions">
+ <button class="primary" id="verify">${icon('ShieldCheck')}${t('Проверить и открыть|Verify and browse|验证并打开')}</button>
+ <button id="keep">${icon('LockKeyhole')}${t(b.protected?'Снять защиту от ротации|Remove rotation protection|取消保护':'Защитить от ротации|Protect from rotation|防止轮换删除')}</button>
+ <button id="exportFile">${icon('Download')}${t(downloadLabel)}</button>
+ ${b.size<=49000000?`<button id="deliver">${icon('Send')}${t('Отправить мне в Telegram|Send to my Telegram|发送至我的 Telegram')}</button>`:''}</div>`)
+ modal.querySelector('#verify').onclick=e=>backupJob('verify',e.currentTarget,b.name)
+ modal.querySelector('#keep').onclick=e=>backupJob(lock,e.currentTarget,b.name)
+ modal.querySelector('#exportFile').onclick=()=>saveArchive(b.name)
+ const delivery=modal.querySelector('#deliver')
+ if(delivery)delivery.onclick=e=>backupJob('deliver',e.currentTarget,b.name)
+}
+function recoveryBrowser(name,{info,items}){
+ popup(t('Восстановление записей|Recover items|恢复条目'),`<p class="muted">${t('Запись и файл будут добавлены как новая личная копия.|Each item and attachment will be added as a new private copy.|条目与附件将恢复为新的私人副本。')}</p>
+ <input type="search" placeholder="${t('Название или категория|Title or category|标题或分类')}"><div id="recoveryList"></div>`)
+ const search=modal.querySelector('input')
+ const list=modal.querySelector('#recoveryList')
+ search.oninput=()=>{
+  const results=items.filter(n=>(n.title+' '+n.category+' '+n.filename).toLowerCase().includes(search.value.toLowerCase()))
+  list.innerHTML=rows(results.map(n=>`<div class="row"><span class="grow"><b>${safe(n.title)}</b>
+  <small>${safe(n.category)} ${safe(n.filename)} ${n.deleted?' · '+t(sections.trash):''}</small></span>
+  <button data-id="${n.id}">${t('Вернуть|Recover|恢复')}</button></div>`).join(''))
+ }
+ list.onclick=e=>{
+  const button=e.target.closest('button[data-id]')
+  if(button)backupJob('extract',button,name,{id:Number(button.dataset.id),revision:info.sha256})
+ }
+ search.oninput()
+}
+async function saveArchive(name){
  saveBlob(await api('export',{value:name}),name)
 }
+function exportBackup(index){return saveArchive(state.backups[index].name)}
 async function manage(op,section,id,button){
  if(op==='purge'&&!confirm(t('Удалить навсегда?|Delete forever?|永久删除？')))return
  if(op==='revoke'&&!confirm(t('Отозвать ссылку?|Revoke link?|撤销链接？')))return

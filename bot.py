@@ -4,7 +4,7 @@ import base64
 import json
 
 import httpx
-from server import TOKEN, OWNER, Action, execute, database, role, redeem, audit, menu_for
+from server import TOKEN, OWNER, Action, execute, database, role, redeem, audit, menu_for, requests_open
 
 client = httpx.Client(timeout=45)
 url = 'https://' + os.environ['DOMAIN']
@@ -98,9 +98,12 @@ def handle(update):
         if invited and access in ('guest','pending'):
             if redeem(db,uid,name,text.removeprefix('/start join_')):
                 access='reader'
-        if access=='guest' and action=='request':
+        closed = access=='guest' and not requests_open(db)
+        if access=='guest' and action=='request' and not closed:
             db.execute("INSERT INTO users VALUES(?,?,'pending')",(uid,name))
             audit(db,uid,'request')
+    if closed:
+        return send(uid,tr('Вход по приглашению','Invitation required','仅限受邀者'))
     if invited and access in ('guest','pending'):
         send(uid,tr('Приглашение недействительно','Invalid or expired invitation','邀请无效或已过期'))
     if access=='guest' and action=='request':
@@ -123,7 +126,7 @@ def handle(update):
             admin = [(tr('Управление ↗','Manage ↗','管理 ↗'),'web?admin=1')]
             design = [(tr('Редактор бота ↗','Bot editor ↗','机器人编辑器 ↗'),'web?admin=design')]
             invitations = [(tr('Приглашения ↗','Invitations ↗','邀请 ↗'),'web?admin=invites')]
-            return send(uid,tr('Заявки','Requests','申请')+f' · {len(rows)}',*rows[:15],design,invitations,admin,back)
+            return send(uid,tr('Заявки','Requests','申请')+f' · {len(rows)}',*rows[:15],design,invitations,[(tr('Бэкапы ↗','Backups ↗','备份 ↗'),'web?admin=backups')],admin,back)
         if action.startswith('user:'):
             target = int(action.split(':')[1])
             return send(uid,f'ID {target}',[(tr('Читатель','Reader','读者'),f'approve:{target}'),
