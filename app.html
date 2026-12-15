@@ -310,6 +310,37 @@ dialog:has(.viewer.expanded)>h2,.expanded>.muted,.expanded>.bar{display:none}
 .expanded .viewerTools{margin:0 0 10px}
 .expanded .stage{flex:1;max-height:none;min-height:0}
 .expanded iframe{height:100%}
+.skin{background:var(--base);color:var(--text)}
+.skin :is(aside,input,textarea,select,.search,.tile,.list,dialog,.sample){background:var(--panel);color:var(--text);border-color:var(--edge)}
+.skin :is(.square,.bubble,.keypad span){background:var(--surface);color:var(--text)}
+.skin :is(small,.muted,nav button,aside>button){color:var(--faint)}
+.skin .row+.row,.settingsLine+.settingsLine{border-top:1px solid var(--edge)}
+.skin :is(.logo,.primary,.hero .open){background:var(--accent);color:var(--inverse)}
+.skin nav .active,.skin .saved svg,.skin .tile svg{color:var(--accent)}
+.skin nav .active{background:var(--surface)}
+.skin .saved svg{fill:currentColor}
+.skin .hero{border-color:var(--edge);background:linear-gradient(112deg,var(--surface),var(--base))}
+.skin .hero small{color:var(--text)}
+.skin button:not(.hero,.primary,.chosen):hover{background-color:var(--surface);filter:none}
+.skin .bodyText a{color:var(--accent)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.swatches button{display:block;position:relative;padding:5px;border:1px solid var(--edge);border-radius:16px}
+.swatches button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.swatches b{display:block;padding:9px 5px 5px;font-size:13px}
+.swatches i{display:flex;align-items:end;gap:4px;height:62px;padding:10px;border-radius:11px;background:linear-gradient(135deg,var(--a),var(--b))}
+.swatches i:before,.swatches i:after{content:'';height:5px;width:32%;border-radius:4px;background:var(--c)}
+.swatches i:after{width:14%;opacity:.4}
+.swatches svg{position:absolute;top:14px;right:14px;color:var(--c);width:16px}
+.settingsLine select{width:auto;max-width:52%;padding:10px;font-size:14px}
+.large .bodyText,.large #compose textarea{font-size:18px;line-height:1.75}
+.large .entry b{font-size:17px}
+.related{margin-top:22px}
+.related button{width:100%;padding:12px 0;border-bottom:1px solid var(--edge);border-radius:0;overflow-wrap:anywhere}
+.related small{margin-left:auto}
+#compose .preset{margin:0 0 10px}
+#compose .preset button{min-height:36px;font-size:13px}
+#compose output{display:block;text-align:right;font-size:12px;color:var(--faint);margin:0 0 10px}
+@media(max-width:370px){.swatches{grid-template-columns:1fr 1fr}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><aside id="side"></aside><main><article id="app"></article></main><div id="toast" role="status" hidden></div><dialog id="modal"></dialog>
 <script>
@@ -319,13 +350,23 @@ const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;')
 const pages=['Главная|Home|首页','Каталог|Catalog|目录','Избранное|Saved|收藏','Админка|Admin|管理','Настройки|Settings|设置']
 function draw(){
  const ctx=wave.getContext('2d')
+ ctx.clearRect(0,0,1800,440)
+ const pattern=Number(localStorage.pattern||0)
+ if(pattern===3)return
+ const color=getComputedStyle(document.body).getPropertyValue('--accent').trim()
+ ctx.strokeStyle=document.body.classList.contains('skin')?color:'#fff'
  for(let j=0;j<90;j++){
  ctx.beginPath()
- for(let x=0;x<=1800;x+=3){
+ if(pattern===1)ctx.ellipse(1320,240,96+j*6,56+j*3,-.48+j*.006,0,Math.PI*2)
+ else for(let x=0;x<=1800;x+=3){
+ if(pattern===2){
+  ctx.lineTo(x,185+j*3-176*Math.exp(-(((x-1210-j*3)/250)**2))+27*Math.sin(x/69+j*.04))
+  continue
+ }
  const a=x/125+j*.021
  ctx.lineTo(x,215+126*Math.sin(a)+88*Math.cos(x/185-j*.024)+1.85*(j-45))
  }
- ctx.strokeStyle='rgba(255,255,255,'+(.25+.55*Math.sin(j/90*Math.PI))+')'
+ ctx.globalAlpha=.25+.55*Math.sin(j/90*Math.PI)
  ctx.stroke()
  }
 }
@@ -348,19 +389,62 @@ function go(next,cat=-1,section){
  if(page<3)displayItems('')
  if(page===3)loadAdmin(section)
  if(page===4)content.innerHTML='<h2>'+t('Язык|Language|语言')+'</h2><div class="list">'+['Русский','English','简体中文'].map((name,i)=>`<button style="width:100%" class="row" onclick="lang=${i};localStorage.lang=lang;go(4)">${name}${lang===i?icon('Check'):''}</button>`).join('')+'</div>'
- if(page===4){
-  content.innerHTML+='<h2>'+t('Оформление|Appearance|外观')+'</h2>'+rows(
-   ['Светлая тема|Light theme|浅色主题','Компактный список|Compact list|紧凑列表'].map((name,i)=>{
-    const key=i?'compact':'light'
-    return `<label class="settingsLine">${t(name)}<input type="checkbox" ${localStorage[key]==='yes'?'checked':''} onchange="document.body.classList.toggle('${key}',this.checked);localStorage['${key}']=this.checked?'yes':'no'"></label>`
-   }).join(''))
- }
+ if(page===4)content.insertAdjacentHTML('beforeend',appearance())
  syncBack()
  window.scrollTo(0,0)
 }
 let folder=''
-for(const key of ['compact','light'])document.body.classList.toggle(key,localStorage[key]==='yes')
+for(const key of ['compact','large'])document.body.classList.toggle(key,localStorage[key]==='yes')
 const tg=window.Telegram?.WebApp
+const themes=[
+ ['Графит|Graphite|石墨','#101011','#1b1b1d','#202023','#333337','#fafafa','#a5a5ae','#f6f6f8'],
+ ['Бумага|Paper|白纸','#fafafa','#ffffff','#f0f0f3','#dcdce1','#202023','#64646d','#18181b'],
+ ['OLED','#000000','#090909','#171717','#2c2c2c','#ffffff','#ababab','#ffffff'],
+ ['Полночь|Midnight|午夜','#080e1c','#10192b','#1c2a43','#2e405e','#ecf3ff','#a2b3cf','#93c5ff'],
+ ['Хвоя|Pine|松林','#081412','#10211d','#19332b','#2d5048','#edfff6','#a2c3b4','#80e6bc'],
+ ['Ирис|Iris|鸢尾','#120e1c','#20192c','#302441','#49385d','#f7f0ff','#c0afd3','#ceb0ff'],
+ ['Янтарь|Amber|琥珀','#17110c','#241b15','#36291f','#533e30','#fff5e5','#d0b89f','#ffca85'],
+ ['Вишня|Cherry|樱桃','#180d13','#27161f','#3b212e','#593549','#fff1f6','#d5aabc','#ff9ebc']
+]
+const systemTheme=matchMedia('(prefers-color-scheme: light)')
+let theme=Number(localStorage.theme??(localStorage.light==='yes'?1:0))
+if(!Number.isInteger(theme)||theme<0||theme>themes.length)theme=0
+function applyTheme(){
+ const current=theme===themes.length?Number(tg?.colorScheme?tg.colorScheme==='light':systemTheme.matches):theme
+ const body=document.body
+ body.classList.toggle('light',current===1)
+ body.classList.toggle('skin',current>1)
+ const keys=['base','panel','surface','edge','text','faint','accent']
+ keys.forEach((key,i)=>{
+  if(current>1)body.style.setProperty('--'+key,themes[current][i+1])
+  else body.style.removeProperty('--'+key)
+ })
+ if(document.getElementById('wave'))draw()
+}
+function chooseTheme(index){
+ theme=index
+ localStorage.theme=index
+ applyTheme()
+ document.querySelectorAll('.swatches button').forEach((el,i)=>{
+  el.setAttribute('aria-pressed',String(i===index))
+  el.querySelector('i').innerHTML=i===index?icon('Check'):''
+ })
+}
+function setting(key,title,choices){
+ return '<label class="settingsLine">'+t(title)+'<select onchange="localStorage.'+key+'=this.value">'+choices.map((v,i)=>'<option value="'+i+'" '+(Number(localStorage[key])===i?'selected':'')+'>'+t(v)+'</option>').join('')+'</select></label>'
+}
+function appearance(){
+ const cards=[...themes,['Авто|Auto|自动','#eee','#333','#888','#888','#fff','#fff','#fff']]
+ return `<h2>${t('Оформление|Appearance|外观')}</h2><div class="swatches">${cards.map(([name,base,,surface,,,,accent],i)=>`<button aria-pressed="${theme===i}" style="--a:${base};--b:${surface};--c:${accent}" onclick="chooseTheme(${i})"><i>${theme===i?icon('Check'):''}</i><b>${t(name)}</b></button>`).join('')}</div>
+ <h2>${t('Интерфейс|Interface|界面')}</h2>`+rows(
+ setting('startPage','При открытии|Start page|启动页面',pages.slice(0,3))+
+ setting('pattern','Обложка главной|Home artwork|首页图案',['Волны|Waves|波浪','Орбиты|Orbits|轨道','Рельеф|Terrain|地形','Без рисунка|Plain|纯色'])+
+ [['compact','Компактный список|Compact list|紧凑列表'],['large','Крупный текст|Large text|大字体'],['quickPreview','Просмотр из списка|Preview from list|列表快速预览']].map(([key,name])=>
+ `<label class="settingsLine">${t(name)}<input type="checkbox" ${localStorage[key]==='yes'?'checked':''} onchange="document.body.classList.toggle('${key}',this.checked);localStorage['${key}']=this.checked?'yes':'no';"></label>`).join(''))
+}
+systemTheme.addEventListener?.('change',applyTheme)
+tg?.onEvent?.('themeChanged',applyTheme)
+applyTheme()
 const labels={owner:'Владелец|Owner|所有者',reader:'Читатель|Reader|读者',editor:'Редактор|Editor|编辑',blocked:'Заблокирован|Blocked|已封禁',pending:'Заявка|Pending|待审核'}
 let lang=Number(localStorage.lang??({ru:0,zh:2}[tg?.initDataUnsafe?.user?.language_code?.slice(0,2)]??1))
 let state,owner,write,cats,page=0,category=-1
@@ -407,7 +491,8 @@ const allText='Все участники|All members|所有成员'
 const historyText='История версий|Version history|版本历史'
 const copyText='Скопировать|Copy|复制'
 const fileText='Вложения|Attachments|附件'
-const filters=['Все|All|全部',fileText,'Ссылки|Links|链接','Личные|Private|私人',shareText]
+const filters=['Все|All|全部',fileText,'Ссылки|Links|链接','Личные|Private|私人',shareText,
+ 'Конфиги|Configs|配置','Изображения|Images|图片','Закреплённые|Pinned|置顶','Без тегов|Untagged|无标签','За неделю|Past week|过去一周','Без вложений|No files|无附件']
 let filter=0,tag='',sort='new',previewUrl,toastTimer
 function notice(message){
  const box=document.querySelector('#toast')
@@ -457,7 +542,10 @@ function setFilter(kind){
 }
 function refreshList(){
  const input=document.querySelector('.search input')
- if(input)displayItems(input.value)
+ if(!input)return
+ const offsets=Array.from(content.querySelectorAll('.chips'),el=>el.scrollLeft)
+ displayItems(input.value)
+ content.querySelectorAll('.chips').forEach((el,i)=>el.scrollLeft=offsets[i]||0)
 }
 function tagSearch(index){
  const selected=availableTags()[index]
@@ -493,19 +581,20 @@ function itemRow(n){
  <button class="grow" onclick="read(${n.id})"><span class="square">${icon(noteIcon(n))}</span>
  <span class="grow"><b>${safe(n.title)}</b><small>${meta.join(' · ')}</small></span></button>
  ${n.pinned?icon('Pin'):''}
+ ${n.filename&&localStorage.quickPreview==='yes'?`<button class="mark" aria-label="${t('Просмотр|Preview|预览')}" onclick="viewFile(${n.id})">${icon('Eye')}</button>`:''}
  <button aria-label="${t(pages[2])}" class="mark ${n.star?'saved':''}" onclick="toggle(${n.id})">${icon('Bookmark')}</button></div>`
 }
 function renderFilters(){
  const tags=availableTags()
- const options=['Новые|Newest|最新','Недавно изменённые|Last updated|最近修改','А — Я|A — Z|名称排序']
+ const options=['Новые|Newest|最新','Недавно изменённые|Last updated|最近修改','А — Я|A — Z|名称排序','По размеру|Largest files|文件大小','Старые|Oldest|最早']
  return `<div class="filters">
  <select aria-label="${t('Категории|Categories|分类')}" onchange="folder=cats[this.value]||'';tag='';refreshList()">
  <option value="-1">${t('Все категории|All categories|所有分类')}</option>
  ${cats.map((c,i)=>`<option value="${i}" ${folder===c?'selected':''}>${safe(c)}</option>`).join('')}</select>
  <select aria-label="${t('Сортировка|Sort|排序')}" onchange="sort=this.value;refreshList()">
- ${['new','updated','title'].map((k,i)=>`<option value="${k}" ${sort===k?'selected':''}>${t(options[i])}</option>`).join('')}</select>
+ ${['new','updated','title','size','old'].map((k,i)=>`<option value="${k}" ${sort===k?'selected':''}>${t(options[i])}</option>`).join('')}</select>
  </div>
- <div class="chips">${filters.slice(0,owner?5:3).map((f,i)=>`<button class="${i===filter?'chosen':''}" onclick="setFilter(${i})">${t(f)}</button>`).join('')}</div>
+ <div class="chips">${filters.map((f,i)=>!owner&&(i===3||i===4)?'':`<button class="${i===filter?'chosen':''}" onclick="setFilter(${i})">${t(f)}</button>`).join('')}</div>
  ${tags.length?`<div class="chips tags">${tags.map((v,i)=>`<button class="${tag===v?'chosen':''}" onclick="tagSearch(${i})">#${safe(v)}</button>`).join('')}</div>`:''}`
 }
 function displayItems(query){
@@ -516,9 +605,14 @@ function displayItems(query){
   if(page===2&&!n.star||folder&&n.category!==folder||tag&&!n.tags.includes(tag))return false
   if(filter===1&&!n.filename||filter===2&&!/https?:\/\//i.test(n.body))return false
   if(filter===3&&(!n.private||n.grants.length)||filter===4&&!n.grants.length)return false
+  if(filter===5&&!/\.(conf|ovpn|json|ya?ml|ini|wg|toml|cfg)$/i.test(n.filename))return false
+  if(filter===6&&noteIcon(n)!=='Image'||filter===7&&!n.pinned||filter===8&&n.tags.length)return false
+  if(filter===9&&n.updated<Date.now()/1000-604800||filter===10&&n.filename)return false
   const fields=[n.title,n.category,n.body,n.filename,...n.tags].join(' ').toLowerCase()
   return terms.every(q=>fields.includes(q))
  })
+ if(!home&&sort==='size')matches.sort((a,b)=>b.size-a.size)
+ if(!home&&sort==='old')matches.sort((a,b)=>a.id-b.id)
  if(!home&&sort==='title')matches.sort((a,b)=>a.title.localeCompare(b.title))
  if(!home&&sort==='updated')matches.sort((a,b)=>b.updated-a.updated)
  let html=''
@@ -542,7 +636,7 @@ function displayItems(query){
   }
   html+=`<h2>${t('Недавние|Recent|最近添加')}<button class="muted" onclick="go(1)">${t('Все|All|全部')} · ${matches.length} ${icon('ChevronRight')}</button></h2>`
  }else{
-  html=renderFilters()+`<h2>${t('Материалы|Items|内容')}<small>${matches.length}</small></h2>`
+  html=renderFilters()+`<h2>${t('Материалы|Items|内容')}<small>${matches.length}</small>${filter||tag||folder||query||sort!=='new'?`<button class="muted" onclick="resetResults()">${t('Сбросить|Reset|重置')}</button>`:''}</h2>`
  }
  const empty=state.notes.length?t('Ничего не найдено|No matching items|没有匹配内容'):t('Здесь появятся ваши материалы|Your items will appear here|这里将显示您的内容')
  content.innerHTML=html+rows(matches.length?matches.slice(0,home?5:undefined).map(itemRow).join(''):'<p class="row muted">'+empty+'</p>')
@@ -550,6 +644,16 @@ function displayItems(query){
  syncBack()
 }
 const get=id=>state.notes.find(n=>n.id===id)
+function favoriteLabel(saved){
+ return icon('Bookmark')+t(saved?'Убрать из избранного|Unsave|取消收藏':'В избранное|Save|收藏')
+}
+async function toggleCard(id,button){
+ button.disabled=true
+ try{
+  await toggle(id)
+  if(button.isConnected&&get(id))button.innerHTML=favoriteLabel(get(id).star)
+ }finally{button.disabled=false}
+}
 async function toggle(id){
  const star=!get(id).star
  await api(star?'star':'unstar',{id})
@@ -596,6 +700,37 @@ function richText(text){
   return '<a target="_blank" rel="noopener noreferrer" href="'+safe(part)+'">'+safe(part)+'</a>'
  }).join('')
 }
+const templates=[
+ ['Инструкция|Guide|指南','Цель|Goal|目标','Что понадобится|Requirements|所需条件','Шаги|Steps|步骤','Проверка|Verification|验证'],
+ ['Конфиг|Config|配置','Сервис|Service|服务','Путь к файлу|File path|文件路径','Настройки|Settings|设置','Применение|Apply|应用','Откат|Rollback|回滚'],
+ ['Чек-лист|Checklist|清单','☐ ','☐ ','☐ '],
+ ['Команды|Commands|命令','Описание|Description|说明','```\n\n```','Результат|Result|结果']
+]
+function insertTemplate(i){
+ const field=modal.querySelector('textarea[name=body]')
+ const block=templates[i].slice(1).map(t).join(i===2?'\n':'\n\n')
+ const value=field.value+(field.value?'\n\n':'')+block
+ if(value.length>field.maxLength)return alert(t('Недостаточно места|Not enough space|空间不足'))
+ field.value=value
+ field.dispatchEvent(new Event('input',{bubbles:true}))
+ field.focus()
+ field.setSelectionRange(value.length,value.length)
+}
+function related(n){
+ const matches=state.notes.filter(v=>v.id!==n.id).map(v=>({
+  v,score:Number(v.category===n.category)+2*v.tags.filter(k=>n.tags.includes(k)).length
+ })).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,3)
+ if(!matches.length)return ''
+ return `<div class="related"><b>${t('Похожие материалы|Related items|相关内容')}</b>${matches.map(({v})=>`<button onclick="read(${v.id})">${icon(noteIcon(v))}<span class="grow">${safe(v.title)}</span>${icon('ChevronRight')}</button>`).join('')}</div>`
+}
+function resetResults(){
+ document.querySelector('.search input').value=''
+ folder=tag=''
+ category=-1
+ filter=0
+ sort='new'
+ displayItems('')
+}
 async function read(id){
  const n=get(id)
  if(!n)return
@@ -615,11 +750,13 @@ async function read(id){
  ${attachmentButtons(n)}</div>`:''}
  <div id="previewBox"></div>
  <div class="bar actions">
+ <button onclick="toggleCard(${id},this)">${favoriteLabel(n.star)}</button>
  ${n.edit?`<button onclick="createNote(${id})">${icon('Pencil')}${t('Изменить|Edit|编辑')}</button>`:''}
  ${owner?`<button onclick="pin(${id})">${icon('Pin')}${t(n.pinned?'Открепить|Unpin|取消置顶':'Закрепить|Pin|置顶')}</button>
  <button onclick="versions(${id})">${icon('History')}${t(historyText)}</button>`:''}
  ${n.edit?`<button class="danger" onclick="removeItem(${id})">${icon('Trash2')}${t('Удалить|Delete|删除')}</button>`:''}
- </div>`)
+ </div>
+ ${related(n)}`)
 }
 const inChat='В чат|Send to chat|发送到聊天'
 function attachmentButtons(n){
@@ -868,7 +1005,9 @@ function createNote(id){
  popup(t(n?'Изменить|Edit|编辑':'Новый материал|New item|新内容'),`<form id="compose">
  <input required maxlength="100" name="heading" placeholder="${t('Название|Title|标题')}">
  <input required maxlength="60" list="folders" name="category" placeholder="${t('Категория|Category|分类')}"><datalist id="folders"></datalist>
- <textarea maxlength="30000" name="body" rows="5" placeholder="${t('Текст, ссылка или команда|Text, URL or command|文字、链接或命令')}"></textarea>
+ ${n?'':`<div class="chips preset">${templates.map(([name],i)=>`<button type="button" onclick="insertTemplate(${i})">${t(name)}</button>`).join('')}</div>`}
+ <textarea maxlength="30000"  name="body" rows="5" placeholder="${t('Текст, ссылка или команда|Text, URL or command|文字、链接或命令')}"></textarea>
+ <output></output>
  <input name="tags" placeholder="${t('Теги через запятую|Comma-separated tags|用逗号分隔标签')}">
  <label class="picker">${icon('Paperclip')}<span>${safe(n?.filename||t('Прикрепить файл|Attach file|添加附件'))}</span><small>10 MB</small>
  <input type="file" name="attachment"></label>
@@ -887,7 +1026,7 @@ function createNote(id){
  <button class="primary">${t('Сохранить|Save|保存')}</button></form>`)
  const form=modal.querySelector('form')
  const fields=form.elements
- const save=form.querySelector('button')
+ const save=form.querySelector('.primary')
  const recipients=form.querySelector('#recipients')
  for(const c of cats)document.getElementById('folders').append(new Option(c,c))
  fields.heading.value=n?.title||''
@@ -904,7 +1043,9 @@ function createNote(id){
   if(!fields.heading.value)fields.heading.value=file.name.slice(0,100)
   if(fields.detach)fields.detach.checked=false
  }
- form.oninput=()=>{modal.dataset.dirty='yes'}
+ const count=()=>{form.querySelector('output').textContent=fields.body.value.length+' / 30 000'}
+ count()
+ form.oninput=()=>{modal.dataset.dirty='yes';count()}
  form.onsubmit=async e=>{
   e.preventDefault()
   const file=fields.attachment.files[0]
@@ -1588,7 +1729,7 @@ tg?.expand()
 api().then(()=>{
  const params=new URLSearchParams(location.search)
  if(owner&&params.has('admin'))return go(3,-1,params.get('admin')==='1'?'':params.get('admin'))
- go(0)
+ go([1,2].includes(Number(localStorage.startPage))?Number(localStorage.startPage):0)
  const id=Number(params.get('note'))
  if(params.get('preview')==='1'&&get(id)?.filename)return viewFile(id)
  if(get(id))read(id)
