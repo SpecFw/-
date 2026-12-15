@@ -223,8 +223,17 @@ def role(db, uid):
 
 
 # Each saved variant is an independent snapshot. Guest menus never inherit member content.
+EXTRA_BUTTONS = {
+    'files': ['Файлы','Files','文件'],
+    'recent': ['Недавние','Recent','最近浏览'],
+    'categories': ['Категории','Categories','分类'],
+    'tags': ['Теги','Tags','标签'],
+    'formats': ['Форматы','Formats','格式'],
+    'updated': ['Обновлённые','Updated','最近更新'],
+}
 MENU_LABELS = {
-    'web': ['Открыть базу ↗','Open library ↗','打开知识库 ↗'],
+    **EXTRA_BUTTONS,
+    'web': ['Открыть базу','Open library','打开知识库'],
     'list': ['Каталог','Catalog','目录'],
     'search': ['Поиск','Search','搜索'],
     'stars': ['Избранное','Saved','收藏'],
@@ -296,8 +305,17 @@ def resolve_menu(db, scope):
     for key in chain:
         row = db.execute("SELECT value FROM settings WHERE key=?",('menu:'+key,)).fetchone()
         if row:
-            return Menu.model_validate_json(unseal(row[0])), key
-    buttons = [MenuButton(action=k,labels=MENU_LABELS[k]) for k in menu_actions(scope)]
+            menu = Menu.model_validate_json(unseal(row[0]))
+            # Upgrade old snapshots in memory without rewriting personal settings.
+            for button in menu.buttons:
+                if button.action=='web':
+                    button.labels=[label.removesuffix(' ↗') or label for label in button.labels]
+            present = {b.action for b in menu.buttons}
+            for action,labels in EXTRA_BUTTONS.items():
+                if action in menu_actions(scope) and action not in present:
+                    menu.buttons.append(MenuButton(action=action,labels=labels,visible=False))
+            return menu, key
+    buttons = [MenuButton(action=k,labels=MENU_LABELS[k],visible=k not in EXTRA_BUTTONS) for k in menu_actions(scope)]
     return Menu(welcome=WELCOME[chain[-1]],buttons=buttons), 'default'
 
 
