@@ -989,8 +989,9 @@ async function designEditor(initial='members'){
   studio.innerHTML=`<p class="muted">${own?t('Свои настройки|Custom settings|自定义设置'):t('Используется|Using|当前使用')+' · '+safe(origin)}</p>
   <div class="desk"><div>
    <div class="language"></div>
-   <label>${t('Приветствие|Greeting|欢迎语')}<textarea rows="4" maxlength="600"></textarea></label>
-   <small>{name} — ${t('имя|name|名字')}　 {id} — Telegram ID</small>
+   ${scope==='pending'?'':`<label class="inline"><input type="checkbox" id="show_text">${t('Показывать текст меню|Show menu text|显示菜单文字')}</label>`}
+   <div class="messageFields"><label>${t('Приветствие|Greeting|欢迎语')}<textarea rows="4" maxlength="600"></textarea></label>
+   <small>{name} — ${t('имя|name|名字')}　 {id} — Telegram ID</small></div>
    <h2>${t('Обложка|Cover|封面')}</h2>
    <input type="file" accept="image/jpeg,image/png,image/webp">
    <button id="clearCover" class="muted">${t('Убрать обложку|Remove cover|移除封面')}</button>
@@ -1025,7 +1026,12 @@ async function designEditor(initial='members'){
     const count=state.notes.filter(n=>scope==='owner'||!n.private).length
     text+='\n'+count+' '+['материалов','items','条目'][locale]
    }
-   el('.greeting').textContent=text
+   const showText=scope==='pending'||draft.show_text
+   el('.messageFields').hidden=!showText
+   if(el('#stats'))el('#stats').parentElement.style.display=showText?'':'none'
+   el('.greeting').hidden=!showText
+   el('.greeting').textContent=showText?text:''
+   el('.bubble').hidden=!showText&&!draft.cover
    const keypad=el('.keypad')
    keypad.replaceChildren()
    let line
@@ -1085,7 +1091,7 @@ async function designEditor(initial='members'){
    preview()
   }
   greeting.oninput=()=>{draft.welcome[locale]=greeting.value;change()}
-  for(const key of ['stats','silent','double']){
+  for(const key of ['show_text','stats','silent','double']){
    const check=el('#'+key)
    if(!check)continue
    check.checked=key==='double'?draft.columns===2:draft[key]
@@ -1579,7 +1585,7 @@ tg?.ready()
 tg?.expand()
 api().then(()=>{
  const params=new URLSearchParams(location.search)
- if(owner&&params.has('admin'))return go(3,-1,params.get('admin'))
+ if(owner&&params.has('admin'))return go(3,-1,params.get('admin')==='1'?'':params.get('admin'))
  go(0)
  const id=Number(params.get('note'))
  if(params.get('preview')==='1'&&get(id)?.filename)return viewFile(id)

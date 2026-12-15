@@ -251,6 +251,7 @@ class Menu(BaseModel):
     welcome: list[str]
     buttons: list[MenuButton]
     cover: str = Field('', max_length=2800000)
+    show_text: bool = False
     stats: bool = True
     columns: int = Field(2,ge=1,le=2)
     silent: bool = False

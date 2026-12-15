@@ -30,13 +30,16 @@ def send(uid, text, *rows, cover="", silent=False):
         keyboard.append(buttons)
     markup = dict(inline_keyboard=keyboard)
     if cover:
+        fields = dict(chat_id=uid,reply_markup=json.dumps(markup),
+                      protect_content='true',disable_notification=str(silent).lower())
+        if text:
+            fields['caption']=text
         response = client.post(f'https://api.telegram.org/bot{TOKEN}/sendPhoto',
-            data=dict(chat_id=uid,caption=text,reply_markup=json.dumps(markup),
-                      protect_content='true',disable_notification=str(silent).lower()),
-            files={'photo':('cover.jpg',base64.b64decode(cover),'image/jpeg')})
+            data=fields,files={'photo':('cover.jpg',base64.b64decode(cover),'image/jpeg')})
         if response.json().get('ok'):
             return
-    telegram('sendMessage',chat_id=uid,text=text,reply_markup=markup,disable_notification=silent,
+    # Telegram requires a nonempty message to attach an inline keyboard.
+    telegram('sendMessage',chat_id=uid,text=text or '\u2063',reply_markup=markup,disable_notification=silent,
              link_preview_options={'is_disabled':True},protect_content=True)
 
 
@@ -60,7 +63,8 @@ def send_menu(uid, user, lang, access, notes):
             if pair:
                 rows.append(pair)
                 pair = []
-            rows.append([(label,action)])
+            target = 'web?admin=1' if action=='admin' else action
+            rows.append([(label,target)])
         else:
             pair.append((label,action))
             if len(pair)==menu.columns:
@@ -68,7 +72,8 @@ def send_menu(uid, user, lang, access, notes):
                 pair = []
     if pair:
         rows.append(pair)
-    send(uid,text[:1024],*rows,cover=menu.cover,silent=menu.silent)
+    visible = menu.show_text or access=='pending'
+    send(uid,text[:1024] if visible else '',*rows,cover=menu.cover,silent=menu.silent)
 
 
 def handle(update):
@@ -108,7 +113,7 @@ def handle(update):
     if invited and access in ('guest','pending'):
         send(uid,tr('Приглашение недействительно','Invalid or expired invitation','邀请无效或已过期'))
     if access=='guest' and action=='request':
-        send(OWNER,f'Заявка · {name}\nID {uid}',[('Заявки / Requests / 申请','admin')])
+        send(OWNER,f'Заявка · {name}\nID {uid}',[('Админ-панель','web?admin=1')])
         access='pending'
     if access in ('guest','pending'):
         return send_menu(uid,user,lang,access,[])
@@ -123,11 +128,8 @@ def handle(update):
     notes = state['notes']
     if uid==OWNER:
         if action=='admin':
-            rows = [[(f'{name[:24]} · {i}',f'user:{i}')] for i,name,r in state['users'] if r=='pending']
-            admin = [(tr('Управление ↗','Manage ↗','管理 ↗'),'web?admin=1')]
-            design = [(tr('Редактор бота ↗','Bot editor ↗','机器人编辑器 ↗'),'web?admin=design')]
-            invitations = [(tr('Приглашения ↗','Invitations ↗','邀请 ↗'),'web?admin=invites')]
-            return send(uid,tr('Заявки','Requests','申请')+f' · {len(rows)}',*rows[:15],design,invitations,[(tr('Бэкапы ↗','Backups ↗','备份 ↗'),'web?admin=backups')],admin,back)
+            # Old inline keyboards can still send the former callback.
+            return send(uid,'',[(tr('Админ-панель','Admin','管理'),'web?admin=1')])
         if action.startswith('user:'):
             target = int(action.split(':')[1])
             return send(uid,f'ID {target}',[(tr('Читатель','Reader','读者'),f'approve:{target}'),
