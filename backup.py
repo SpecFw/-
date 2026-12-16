@@ -145,6 +145,9 @@ def validate_copy(path, tmp):
                 json.loads(cipher.decrypt(record[:12],record[12:],None))
                 if blob is not None:
                     cipher.decrypt(blob[:12],blob[12:],None)
+        if 'progress' in tables:
+            for (record,) in db.execute('SELECT data FROM progress'):
+                json.loads(cipher.decrypt(record[:12],record[12:],None))
         for (menu,) in db.execute("SELECT value FROM settings WHERE key LIKE 'menu:%'"):
             json.loads(cipher.decrypt(menu[:12],menu[12:],None))
     return dict(sha256=digest,verified=int(time.time()),count=count,files=files,users=users)

@@ -5,6 +5,7 @@ import httpx
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import shutil
@@ -57,6 +58,7 @@ with database() as db:
     CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY AUTOINCREMENT,nid INTEGER,
         stamp INTEGER DEFAULT (unixepoch()),data BLOB,file BLOB,changed INTEGER);
     CREATE INDEX IF NOT EXISTS by_note ON versions(nid,id);
+    CREATE TABLE IF NOT EXISTS progress(uid INTEGER,nid INTEGER,data BLOB NOT NULL,PRIMARY KEY(uid,nid));
     CREATE TABLE IF NOT EXISTS stars(uid INTEGER,nid INTEGER,PRIMARY KEY(uid,nid));
     CREATE TABLE IF NOT EXISTS invites(
         id INTEGER PRIMARY KEY AUTOINCREMENT,digest BLOB UNIQUE,expires INTEGER,
@@ -155,6 +157,7 @@ app = FastAPI(openapi_url=None, lifespan=lifespan)
 def purge(db,nid):
     db.execute('DELETE FROM versions WHERE nid=?',(nid,))
     db.execute('DELETE FROM grants WHERE nid=?',(nid,))
+    db.execute('DELETE FROM progress WHERE nid=?',(nid,))
     db.execute('DELETE FROM stars WHERE nid=?',(nid,))
     db.execute('DELETE FROM pins WHERE nid=?',(nid,))
     db.execute('DELETE FROM notes WHERE id=?',(nid,))
@@ -376,6 +379,7 @@ class Action(BaseModel):
     ttl: int = Field(0,ge=-1,le=8760)
     deadline: int = Field(0,ge=0,le=2**53-1)
     version: int = 0
+    line: int = Field(-1,ge=-1,le=30000)
     policy: backup.Policy | None = None
     selection: dict[int,str] = Field(default_factory=dict,max_length=500)
 
@@ -501,6 +505,62 @@ VISIBLE = """(n.private=0 OR :owner OR EXISTS (
 )) AND NOT EXISTS (SELECT 1 FROM trash t WHERE t.nid=n.id)"""
 
 
+STEP = re.compile(r'^\s*(?:☐|[-*]\s+\[ \])\s*(\S.*)$')
+
+
+def checklist(body):
+    """Map source line numbers to stable keys, skipping fenced examples."""
+    if '☐' not in body and '[ ]' not in body:
+        return {}
+    fence = None
+    counts, steps = {}, {}
+    for number,line in enumerate(body.split('\n')):
+        stripped = line.lstrip()
+        if fence:
+            if stripped.startswith(fence):
+                fence = None
+            continue
+        if stripped.startswith(('```','~~~')):
+            fence = stripped[:3]
+            continue
+        match = STEP.match(line)
+        if match:
+            title = match[1].strip()
+            counts[title] = counts.get(title,0)+1
+            key = hashlib.sha256(title.encode()).hexdigest()
+            steps[number] = f'{key}.{counts[title]}'
+    return steps
+
+
+def step_state(steps,record):
+    done = set(json.loads(unseal(record))) if record else set()
+    return dict(lines=list(steps),done=[i for i,key in steps.items() if key in done])
+
+
+def change_steps(db,uid,a,data):
+    if not a.revision:
+        raise HTTPException(409)
+    steps = checklist(json.loads(unseal(data))['body'])
+    if not steps or a.value not in ('check','uncheck','reset'):
+        raise HTTPException(422)
+    row = db.execute('SELECT data FROM progress WHERE uid=? AND nid=?',(uid,a.id)).fetchone()
+    done = set(step_state(steps,row and row[0])['done'])
+    if a.value=='reset':
+        done.clear()
+    elif a.line not in steps:
+        raise HTTPException(422)
+    elif a.value=='check':
+        done.add(a.line)
+    else:
+        done.discard(a.line)
+    if done:
+        record = seal(json.dumps([steps[i] for i in done]).encode())
+        db.execute('INSERT OR REPLACE INTO progress(uid,nid,data) VALUES(?,?,?)',(uid,a.id,record))
+    else:
+        db.execute('DELETE FROM progress WHERE uid=? AND nid=?',(uid,a.id))
+    return dict(done=sorted(done))
+
+
 def library(db, uid, access):
     owner = uid==OWNER
     grants = {}
@@ -508,12 +568,16 @@ def library(db, uid, access):
         for nid,target,end in db.execute('SELECT nid,uid,expires FROM grants WHERE expires=0 OR expires>unixepoch()'):
             grants.setdefault(nid,[]).append((target,end))
     query = """
-        SELECT n.id,n.author,n.private,n.data,s.uid,p.stamp,length(n.file)
+        SELECT n.id,n.author,n.private,n.data,s.uid,p.stamp,length(n.file),pr.data
         FROM notes n LEFT JOIN stars s ON n.id=s.nid AND s.uid=:uid
+        LEFT JOIN progress pr ON pr.nid=n.id AND pr.uid=:uid
         LEFT JOIN pins p ON p.nid=n.id WHERE """ + VISIBLE + ' ORDER BY n.id DESC'
     notes = []
-    for nid,author,private,data,star,pinned,size in db.execute(query,dict(uid=uid,owner=owner)):
+    for nid,author,private,data,star,pinned,size,progress in db.execute(query,dict(uid=uid,owner=owner)):
         note = json.loads(unseal(data))
+        steps = checklist(note['body'])
+        if steps:
+            note['steps'] = step_state(steps,progress)
         note.setdefault('tags',[])
         note.setdefault('updated',0)
         note.update(id=nid,pinned=pinned or 0,private=bool(private),star=bool(star),
@@ -757,12 +821,14 @@ def execute(uid, a):
             if a.value=='blocked':
                 db.execute('DELETE FROM grants WHERE uid=?',(a.id,))
             audit(db,uid,a.value,a.id)
-        elif a.op in ('star','unstar','delete','edit','pin','unpin','history','revert','qr','ticket','inspect'):
+        elif a.op in ('star','unstar','delete','edit','pin','unpin','history','revert','qr','ticket','inspect','steps'):
             row = db.execute('SELECT author,private,data FROM notes n WHERE n.id=:id AND '+VISIBLE,
                              dict(id=a.id,uid=uid,owner=owner)).fetchone()
             require(row)
             if a.revision and a.revision!=hashlib.sha256(row[2]).hexdigest():
                 raise HTTPException(409)
+            if a.op=='steps':
+                return change_steps(db,uid,a,row[2])
             if a.op=='inspect':
                 return {'ok':True}
             if a.op=='ticket':

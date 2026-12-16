@@ -341,6 +341,30 @@ dialog:has(.viewer.expanded)>h2,.expanded>.muted,.expanded>.bar{display:none}
 #compose .preset button{min-height:36px;font-size:13px}
 #compose output{display:block;text-align:right;font-size:12px;color:var(--faint);margin:0 0 10px}
 @media(max-width:370px){.swatches{grid-template-columns:1fr 1fr}}
+.stepPanel{border:1px solid var(--edge);background:var(--surface);border-radius:16px;padding:14px;margin:18px 0}
+.stepPanel .flex{justify-content:space-between}
+.stepPanel .track+.flex{margin-top:8px;flex-wrap:wrap}
+.stepPanel button{font-size:13px;min-height:32px;gap:7px}
+.stepPanel button svg{width:16px}
+.stepPanel strong{font-size:14px}
+.stepPanel button:disabled{opacity:.55}
+.stepCount{font:600 14px Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--accent)}
+.track{display:block;height:5px;border-radius:10px;background:var(--edge);margin-top:12px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .2s ease}
+.entry .track{height:3px;margin-top:8px;max-width:170px}
+.stepLine{display:flex;align-items:flex-start;gap:13px;padding:12px 2px;cursor:pointer;line-height:1.45;overflow-wrap:anywhere;scroll-margin-block:20px;white-space:pre-wrap}
+.stepLine+.stepLine{border-top:1px solid var(--edge)}
+.stepLine input[type=checkbox]{margin-top:2px;width:20px;height:20px;cursor:pointer}
+.stepLine input:checked+span{text-decoration:line-through;color:var(--faint)}
+.stepLine:focus-within{outline:1px solid var(--accent);outline-offset:3px;border-radius:6px}
+.stepText{margin-block:14px}
+.stepLine a{text-underline-offset:3px}
+.resumeRow{display:flex;gap:12px;overflow:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+.resumeRow button{flex:1 0 min(78%,265px);max-width:100%;min-width:0;display:block;padding:17px;border-radius:15px;scroll-snap-align:start}
+.resumeRow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:12px}
+.resumeRow .flex{justify-content:space-between;gap:5px}
+.resumeRow small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resumeRow .stepCount{flex:none}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><aside id="side"></aside><main><article id="app"></article></main><div id="toast" role="status" hidden></div><dialog id="modal"></dialog>
 <script>
@@ -478,7 +502,7 @@ async function api(op='list',fields={}){
   }
   throw Error(response.status)
  }
- if(['ticket','inspect','history','chat_file'].includes(op)||op.startsWith('menu_'))return response.json()
+ if(['ticket','inspect','history','chat_file','steps'].includes(op)||op.startsWith('menu_'))return response.json()
  if(op==='file'||op==='qr'||op==='export')return response.blob()
  state=await response.json()
  owner=state.role==='owner'
@@ -491,8 +515,70 @@ const allText='Все участники|All members|所有成员'
 const historyText='История версий|Version history|版本历史'
 const copyText='Скопировать|Copy|复制'
 const fileText='Вложения|Attachments|附件'
+const checklistName='Чек-листы|Checklists|清单'
+const underway='В процессе|In progress|进行中'
+const finished='Выполнено|Completed|已完成'
+const inProgress=n=>n.steps?.done.length>0&&n.steps.done.length<n.steps.lines.length
+const complete=n=>n.steps&&n.steps.done.length===n.steps.lines.length
+const stepCount=n=>n.steps.done.length+' / '+n.steps.lines.length
+const meter=n=>`<span class="track" aria-hidden="true"><i style="width:${100*n.steps.done.length/n.steps.lines.length}%"></i></span>`
+function resumeSection(notes){
+ const active=notes.filter(inProgress)
+ if(!active.length)return ''
+ return `<h2>${t('Продолжить|Continue|继续')}<button class="muted" onclick="go(1);setFilter(12)">${t(filters[0])} · ${active.length} ${icon('ChevronRight')}</button></h2>
+ <div class="resumeRow">${active.slice(0,5).map(n=>`<button class="list" onclick="read(${n.id},true)">
+ <b>${safe(n.title)}</b><span class="flex"><small>${safe(n.category)}</small><span class="stepCount">${stepCount(n)}</span></span>${meter(n)}</button>`).join('')}</div>`
+}
+function stepPanel(n){
+ return `<div class="flex" aria-live="polite"><strong>${t(complete(n)?finished:'Мой прогресс|My progress|我的进度')}</strong><span class="stepCount">${stepCount(n)}</span></div>${meter(n)}
+ ${n.steps.done.length||n.steps.lines.length>3?`<div class="flex">${complete(n)?icon('Check'):`<button onclick="nextStep()">${t('К следующему шагу|Next step|下一步')}${icon('ChevronRight')}</button>`}
+ ${n.steps.done.length?`<button class="muted" onclick="updateStep(${n.id},this)">${icon('RefreshCw')}${t('Начать заново|Start over|重新开始')}</button>`:''}</div>`:''}`
+}
+function stepBody(n){
+ if(!n.steps)return richText(n.body)
+ const lines=n.body.split('\n'),checked=new Set(n.steps.done)
+ const parts=[]
+ let start=0
+ function prose(end){
+  const text=lines.slice(start,end).join('\n')
+  if(text.trim())parts.push('<div class="stepText">'+richText(text)+'</div>')
+ }
+ for(const i of n.steps.lines){
+  prose(i)
+  const title=lines[i].replace(/^\s*(?:☐|[-*]\s+\[ \])\s*/,'').trim()
+  parts.push(`<label class="stepLine"><input type="checkbox" data-line="${i}" ${checked.has(i)?'checked':''} onchange="updateStep(${n.id},this)"><span>${richText(title)}</span></label>`)
+  start=i+1
+ }
+ prose(lines.length)
+ return parts.join('')
+}
+function nextStep(){
+ const input=modal.querySelector('.stepLine input:not(:checked)')
+ input?.focus({preventScroll:true})
+ input?.closest('label').scrollIntoView({block:'center'})
+}
+async function updateStep(id,control){
+ const n=get(id),box=modal.querySelector('.stepPanel')
+ const reset=control.tagName==='BUTTON'
+ if(reset&&!confirm(t('Сбросить мои отметки в этом списке?|Reset my progress on this checklist?|重置此清单的个人进度？')))return
+ const controls=modal.querySelectorAll('.stepLine input,.stepPanel button')
+ controls.forEach(el=>el.disabled=true)
+ try{
+  const result=await api('steps',{...versionOf(n),value:reset?'reset':control.checked?'check':'uncheck',line:reset?-1:Number(control.dataset.line)})
+  if(n.revision===get(id)?.revision)get(id).steps.done=result.done
+  n.steps.done=result.done
+  refreshList()
+ }finally{
+  controls.forEach(el=>el.disabled=false)
+  if(box.isConnected){
+   const done=new Set(n.steps.done)
+   modal.querySelectorAll('.stepLine input').forEach(el=>el.checked=done.has(Number(el.dataset.line)))
+   box.innerHTML=stepPanel(n)
+  }
+ }
+}
 const filters=['Все|All|全部',fileText,'Ссылки|Links|链接','Личные|Private|私人',shareText,
- 'Конфиги|Configs|配置','Изображения|Images|图片','Закреплённые|Pinned|置顶','Без тегов|Untagged|无标签','За неделю|Past week|过去一周','Без вложений|No files|无附件']
+ 'Конфиги|Configs|配置','Изображения|Images|图片','Закреплённые|Pinned|置顶','Без тегов|Untagged|无标签','За неделю|Past week|过去一周','Без вложений|No files|无附件',checklistName,underway,finished]
 let filter=0,tag='',sort='new',previewUrl,toastTimer
 function notice(message){
  const box=document.querySelector('#toast')
@@ -530,6 +616,7 @@ function closeDialog(){
 }
 modal.addEventListener('cancel',e=>{e.preventDefault();closeDialog()})
 modal.addEventListener('close',()=>{
+ if(modal.open)return
  releasePreview()
  delete modal.dataset.dirty
  modal.replaceChildren()
@@ -577,15 +664,18 @@ function itemRow(n){
  const meta=[safe(n.category)]
  if(n.private)meta.push(scopeOf(n))
  if(n.filename)meta.push(sizeLabel(n.size))
+ if(n.steps)meta.push(stepCount(n))
  return `<div class="row entry">
  <button class="grow" onclick="read(${n.id})"><span class="square">${icon(noteIcon(n))}</span>
- <span class="grow"><b>${safe(n.title)}</b><small>${meta.join(' · ')}</small></span></button>
+ <span class="grow"><b>${safe(n.title)}</b><small>${meta.join(' · ')}</small>${n.steps?meter(n):''}</span></button>
  ${n.pinned?icon('Pin'):''}
  ${n.filename&&localStorage.quickPreview==='yes'?`<button class="mark" aria-label="${t('Просмотр|Preview|预览')}" onclick="viewFile(${n.id})">${icon('Eye')}</button>`:''}
  <button aria-label="${t(pages[2])}" class="mark ${n.star?'saved':''}" onclick="toggle(${n.id})">${icon('Bookmark')}</button></div>`
 }
 function renderFilters(){
  const tags=availableTags()
+ const indexes=filters.map((_,i)=>i).slice(0,11)
+ if(filter>=11||state.notes.some(n=>n.steps))indexes.splice(1,0,11,12,13)
  const options=['Новые|Newest|最新','Недавно изменённые|Last updated|最近修改','А — Я|A — Z|名称排序','По размеру|Largest files|文件大小','Старые|Oldest|最早']
  return `<div class="filters">
  <select aria-label="${t('Категории|Categories|分类')}" onchange="folder=cats[this.value]||'';tag='';refreshList()">
@@ -594,7 +684,7 @@ function renderFilters(){
  <select aria-label="${t('Сортировка|Sort|排序')}" onchange="sort=this.value;refreshList()">
  ${['new','updated','title','size','old'].map((k,i)=>`<option value="${k}" ${sort===k?'selected':''}>${t(options[i])}</option>`).join('')}</select>
  </div>
- <div class="chips">${filters.map((f,i)=>!owner&&(i===3||i===4)?'':`<button class="${i===filter?'chosen':''}" onclick="setFilter(${i})">${t(f)}</button>`).join('')}</div>
+ <div class="chips">${indexes.map(i=>!owner&&(i===3||i===4)?'':`<button class="${i===filter?'chosen':''}" onclick="setFilter(${i})">${t(filters[i])}</button>`).join('')}</div>
  ${tags.length?`<div class="chips tags">${tags.map((v,i)=>`<button class="${tag===v?'chosen':''}" onclick="tagSearch(${i})">#${safe(v)}</button>`).join('')}</div>`:''}`
 }
 function displayItems(query){
@@ -608,6 +698,7 @@ function displayItems(query){
   if(filter===5&&!/\.(conf|ovpn|json|ya?ml|ini|wg|toml|cfg)$/i.test(n.filename))return false
   if(filter===6&&noteIcon(n)!=='Image'||filter===7&&!n.pinned||filter===8&&n.tags.length)return false
   if(filter===9&&n.updated<Date.now()/1000-604800||filter===10&&n.filename)return false
+  if(filter===11&&!n.steps||filter===12&&!inProgress(n)||filter===13&&!complete(n))return false
   const fields=[n.title,n.category,n.body,n.filename,...n.tags].join(' ').toLowerCase()
   return terms.every(q=>fields.includes(q))
  })
@@ -627,6 +718,7 @@ function displayItems(query){
    <small class="flex">${icon(first?.pinned?'Pin':'BookOpen')}${kicker}</small><b>${title}</b>
    ${first?`<small>${safe(first.category)} · ${scopeOf(first)}</small>`:''}
    <span class="flex open">${caption} ${icon('ArrowUpRight')}</span></button>`
+  html+=resumeSection(matches)
   if(pins.length>1)html+=rows(pins.slice(1).map(itemRow).join(''))
   if(cats.length){
    html+=`<h2>${t('Категории|Categories|分类')}<small>${cats.length}</small></h2>
@@ -714,7 +806,8 @@ function insertTemplate(i){
  field.value=value
  field.dispatchEvent(new Event('input',{bubbles:true}))
  field.focus()
- field.setSelectionRange(value.length,value.length)
+ const cursor=i===2?value.length-block.length+2:value.length
+ field.setSelectionRange(cursor,cursor)
 }
 function related(n){
  const matches=state.notes.filter(v=>v.id!==n.id).map(v=>({
@@ -731,7 +824,7 @@ function resetResults(){
  sort='new'
  displayItems('')
 }
-async function read(id){
+async function read(id,resume=false){
  const n=get(id)
  if(!n)return
  if(!owner)await api('inspect',versionOf(n))
@@ -741,7 +834,7 @@ async function read(id){
  popup(n.title,`
  <div class="byline">${icon(noteIcon(n))}${safe(n.category)} · ${scopeOf(n)}</div>
  ${tags?`<p class="muted">${tags}</p>`:''}
- ${n.body?`<div class="bodyText">${richText(n.body)}</div>
+ ${n.body?`${n.steps?`<div class="stepPanel">${stepPanel(n)}</div>`:''}<div class="bodyText">${stepBody(n)}</div>
  <div class="bar"><button onclick="copyValue(get(${id}).body)">${icon('Copy')}${t(copyText)}</button>
  ${qrBody?`<button onclick="preview(${id},'body')">${icon('QrCode')}QR</button>`:''}</div>`:''}
  ${n.filename?`<div class="attachment"><button class="fileTitle" onclick="viewFile(${id})">${icon(noteIcon(n))}<span>${safe(n.filename)} <small> · ${sizeLabel(n.size)}</small></span></button>
@@ -757,6 +850,7 @@ async function read(id){
  ${n.edit?`<button class="danger" onclick="removeItem(${id})">${icon('Trash2')}${t('Удалить|Delete|删除')}</button>`:''}
  </div>
  ${related(n)}`)
+ if(resume&&n.steps)nextStep()
 }
 const inChat='В чат|Send to chat|发送到聊天'
 function attachmentButtons(n){
@@ -1032,6 +1126,19 @@ function createNote(id){
  fields.heading.value=n?.title||''
  fields.category.value=n?.category||folder||''
  fields.body.value=n?.body||''
+ fields.body.onkeydown=e=>{
+  const field=fields.body
+  if(e.key!=='Enter'||e.isComposing||e.shiftKey||e.ctrlKey||e.metaKey||field.selectionStart!==field.selectionEnd)return
+  const pos=field.selectionStart
+  const line=field.value.slice(0,pos).split('\n').pop()
+  const step=line.match(/^(\s*(?:☐|[-*]\s+\[ \])\s*)(.*)$/)
+  if(!step||field.value[pos]&&field.value[pos]!=='\n')return
+  const next=step[2]?'\n'+step[1]:''
+  if(field.value.length+next.length>field.maxLength)return
+  e.preventDefault()
+  field.setRangeText(next,step[2]?pos:pos-line.length,pos,'end')
+  field.dispatchEvent(new Event('input',{bubbles:true}))
+ }
  fields.tags.value=n?.tags.join(', ')||''
  fields.access.value=selected.length?'selected':(n?.private??owner)?'me':'all'
  fields.access.onchange=()=>{recipients.hidden=fields.access.value!=='selected'}
